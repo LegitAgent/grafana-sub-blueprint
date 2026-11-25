@@ -1,11 +1,11 @@
 # values to put in templates
 # prefaced with {{ .Values.whatever.... }}
 javaApp:
-  replicas: 3
+  replicas: 5
   image:
     repository: localhost/java-app-lab
     tag: "1"
-    pullPolicy: Never
+    pullPolicy: Never # when to dl container image
 
 otelCollector:
   replicas: 1
