@@ -1,0 +1,970 @@
+[
+  {
+    "file": "application-overview.json",
+    "uid": "application-overview-hello-world-app",
+    "title": "Application Observability - Hello World App - Overview",
+    "panels": [
+      {
+        "source_id": 1,
+        "source_title": "",
+        "output_id": 1,
+        "output_title": "",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 2,
+        "source_title": "KPIs",
+        "output_id": 2,
+        "output_title": "KPIs",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 3,
+        "source_title": "🟢 RUNNING",
+        "output_id": 3,
+        "output_title": "[AWS REQUIRED] 🟢 RUNNING",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 4,
+        "source_title": "🟡 UNHEALTHY",
+        "output_id": 4,
+        "output_title": "[AWS REQUIRED] 🟡 UNHEALTHY",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 5,
+        "source_title": "🔴 DOWN",
+        "output_id": 5,
+        "output_title": "[AWS REQUIRED] 🔴 DOWN",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. The supplied DOWN query duplicates UnHealthyHostCount; define 'down' separately before enabling it."
+      },
+      {
+        "source_id": 6,
+        "source_title": "REQUEST COUNT",
+        "output_id": 6,
+        "output_title": "Application requests (selected range)",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 7,
+        "source_title": "4XX ERRORS",
+        "output_id": 7,
+        "output_title": "Application HTTP 4xx responses",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 8,
+        "source_title": "5XX ERRORS",
+        "output_id": 8,
+        "output_title": "Application HTTP 5xx responses",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 9,
+        "source_title": "RUNNING TASKS",
+        "output_id": 9,
+        "output_title": "[AWS REQUIRED] RUNNING TASKS",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 10,
+        "source_title": "DB CONNECTIONS",
+        "output_id": 10,
+        "output_title": "[AWS REQUIRED] DB CONNECTIONS",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 37,
+        "source_title": "Error rate",
+        "output_id": 37,
+        "output_title": "Error rate",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 33,
+        "source_title": "ERROR RATE",
+        "output_id": 33,
+        "output_title": "ERROR RATE",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 34,
+        "source_title": "TOTAL ERRORS",
+        "output_id": 34,
+        "output_title": "Application HTTP 4xx/5xx responses",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 35,
+        "source_title": "TOTAL REQUESTS",
+        "output_id": 35,
+        "output_title": "Application requests (selected range)",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 36,
+        "source_title": "Error rate trend",
+        "output_id": 36,
+        "output_title": "Error rate trend",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 11,
+        "source_title": "Traffic, latency & health",
+        "output_id": 11,
+        "output_title": "Traffic, latency & health",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 12,
+        "source_title": "Request count",
+        "output_id": 12,
+        "output_title": "Application requests per minute",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 13,
+        "source_title": "Target response time",
+        "output_id": 13,
+        "output_title": "Application response duration",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 14,
+        "source_title": "ALB health target",
+        "output_id": 14,
+        "output_title": "[AWS REQUIRED] ALB health target",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 15,
+        "source_title": "Cost (us-east-1 billing metrics)",
+        "output_id": 15,
+        "output_title": "Cost (us-east-1 billing metrics)",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 31,
+        "source_title": "Total estimated charges",
+        "output_id": 31,
+        "output_title": "[AWS REQUIRED] Total estimated charges",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns."
+      },
+      {
+        "source_id": 16,
+        "source_title": "Daily cost by service",
+        "output_id": 16,
+        "output_title": "[AWS REQUIRED] Daily cost by service",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns."
+      },
+      {
+        "source_id": 17,
+        "source_title": "Logs",
+        "output_id": 17,
+        "output_title": "Logs",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 18,
+        "source_title": "Application log volume",
+        "output_id": 18,
+        "output_title": "Application log volume",
+        "status": "adapted",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
+      },
+      {
+        "source_id": 19,
+        "source_title": "Application logs",
+        "output_id": 19,
+        "output_title": "Application logs",
+        "status": "adapted",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
+      },
+      {
+        "source_id": 20,
+        "source_title": "Recent errors (status >= 400)",
+        "output_id": 20,
+        "output_title": "Recent errors (status >= 400)",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 21,
+        "source_title": "Recent error requests",
+        "output_id": 21,
+        "output_title": "[TELEMETRY REQUIRED] Recent error requests",
+        "status": "instrumentation-required",
+        "reason": "Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests."
+      },
+      {
+        "source_id": 22,
+        "source_title": "Compute & data stores",
+        "output_id": 22,
+        "output_title": "Compute & data stores",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 23,
+        "source_title": "Website CPU & memory",
+        "output_id": 23,
+        "output_title": "[PARTIAL] Java process CPU and JVM memory",
+        "status": "partial",
+        "reason": "PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes."
+      },
+      {
+        "source_id": 24,
+        "source_title": "Aurora CPU & capacity",
+        "output_id": 24,
+        "output_title": "[AWS REQUIRED] Aurora CPU & capacity",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 25,
+        "source_title": "Redis CPU & memory (ECS container)",
+        "output_id": 25,
+        "output_title": "[AWS REQUIRED] Redis CPU & memory (ECS container)",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 26,
+        "source_title": "Storage",
+        "output_id": 26,
+        "output_title": "Storage",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 27,
+        "source_title": "S3 bucket size",
+        "output_id": 27,
+        "output_title": "[AWS REQUIRED] S3 bucket size",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 28,
+        "source_title": "S3 object count",
+        "output_id": 28,
+        "output_title": "[AWS REQUIRED] S3 object count",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 29,
+        "source_title": "RDS",
+        "output_id": 29,
+        "output_title": "RDS",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 30,
+        "source_title": "RDS CPU",
+        "output_id": 30,
+        "output_title": "[AWS REQUIRED] RDS CPU",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 31,
+        "source_title": "RDS freeable memory",
+        "output_id": 38,
+        "output_title": "[AWS REQUIRED] RDS freeable memory",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 32,
+        "source_title": "RDS connections",
+        "output_id": 32,
+        "output_title": "[AWS REQUIRED] RDS connections",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      }
+    ],
+    "aws_required": true
+  },
+  {
+    "file": "application-hub.json",
+    "uid": "application-hub-hello-world-app",
+    "title": "Application Observability - Hello World App",
+    "panels": [
+      {
+        "source_id": 10,
+        "source_title": "",
+        "output_id": 10,
+        "output_title": "Application Observability",
+        "status": "adapted",
+        "reason": "Navigation uses stable generated UIDs; no hardcoded external CSV or original application URLs."
+      },
+      {
+        "source_id": 2,
+        "source_title": "",
+        "output_id": 2,
+        "output_title": "Overview",
+        "status": "adapted",
+        "reason": "Navigation uses stable generated UIDs; no hardcoded external CSV or original application URLs."
+      },
+      {
+        "source_id": 1,
+        "source_title": "",
+        "output_id": 1,
+        "output_title": "Application Usage",
+        "status": "adapted",
+        "reason": "Navigation uses stable generated UIDs; no hardcoded external CSV or original application URLs."
+      },
+      {
+        "source_id": 3,
+        "source_title": "",
+        "output_id": 3,
+        "output_title": "Application Logs",
+        "status": "adapted",
+        "reason": "Navigation uses stable generated UIDs; no hardcoded external CSV or original application URLs."
+      },
+      {
+        "source_id": 4,
+        "source_title": "",
+        "output_id": 4,
+        "output_title": "Infrastructure & Platform Health",
+        "status": "adapted",
+        "reason": "Navigation uses stable generated UIDs; no hardcoded external CSV or original application URLs."
+      },
+      {
+        "source_id": 5,
+        "source_title": "",
+        "output_id": 5,
+        "output_title": "AWS Cost",
+        "status": "adapted",
+        "reason": "Navigation uses stable generated UIDs; no hardcoded external CSV or original application URLs."
+      },
+      {
+        "source_id": 11,
+        "source_title": "",
+        "output_id": 11,
+        "output_title": "Request traces",
+        "status": "adapted",
+        "reason": "Navigation uses stable generated UIDs; no hardcoded external CSV or original application URLs."
+      }
+    ],
+    "aws_required": false
+  },
+  {
+    "file": "cost.json",
+    "uid": "shared-cost",
+    "title": "AWS Cost - All Applications (CUR required)",
+    "panels": [
+      {
+        "source_id": 1,
+        "source_title": "About this dashboard",
+        "output_id": 1,
+        "output_title": "About this dashboard",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 2,
+        "source_title": "Month-to-date cost",
+        "output_id": 2,
+        "output_title": "[AWS REQUIRED] Month-to-date cost",
+        "status": "aws-required",
+        "reason": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting."
+      },
+      {
+        "source_id": 3,
+        "source_title": "Forecast (MTD/day x days)",
+        "output_id": 3,
+        "output_title": "[AWS REQUIRED] Forecast (MTD/day x days)",
+        "status": "aws-required",
+        "reason": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting."
+      },
+      {
+        "source_id": 4,
+        "source_title": "Daily cost by service (top 10)",
+        "output_id": 4,
+        "output_title": "[AWS REQUIRED] Daily cost by service (top 10)",
+        "status": "aws-required",
+        "reason": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting."
+      },
+      {
+        "source_id": 5,
+        "source_title": "Cost by service (period)",
+        "output_id": 5,
+        "output_title": "[AWS REQUIRED] Cost by service (period)",
+        "status": "aws-required",
+        "reason": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting."
+      },
+      {
+        "source_id": 6,
+        "source_title": "Cost by application tag",
+        "output_id": 6,
+        "output_title": "[AWS REQUIRED] Cost by application tag",
+        "status": "aws-required",
+        "reason": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting."
+      },
+      {
+        "source_id": 7,
+        "source_title": "Top 20 resources by cost",
+        "output_id": 7,
+        "output_title": "[AWS REQUIRED] Top 20 resources by cost",
+        "status": "aws-required",
+        "reason": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting."
+      }
+    ],
+    "aws_required": true
+  },
+  {
+    "file": "cost-cloudwatch.json",
+    "uid": "aws-account-cost-cloudwatch",
+    "title": "AWS Account - Estimated Charges (CloudWatch required)",
+    "panels": [
+      {
+        "source_id": 1,
+        "source_title": "",
+        "output_id": 1,
+        "output_title": "",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 2,
+        "source_title": "Cost by service",
+        "output_id": 2,
+        "output_title": "Cost by service",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 5,
+        "source_title": "Total estimated charges",
+        "output_id": 5,
+        "output_title": "[AWS REQUIRED] Total estimated charges",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns."
+      },
+      {
+        "source_id": 3,
+        "source_title": "Top services",
+        "output_id": 3,
+        "output_title": "[AWS REQUIRED] Top services",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns."
+      },
+      {
+        "source_id": 4,
+        "source_title": "Service charges",
+        "output_id": 4,
+        "output_title": "[AWS REQUIRED] Service charges",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns."
+      }
+    ],
+    "aws_required": true
+  },
+  {
+    "file": "infrastructure.json",
+    "uid": "hello-world-app-infra",
+    "title": "Hello World App - Infrastructure & Platform Health",
+    "panels": [
+      {
+        "source_id": 1,
+        "source_title": "ECS Fargate",
+        "output_id": 1,
+        "output_title": "ECS Fargate",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 2,
+        "source_title": "Website CPU & memory",
+        "output_id": 2,
+        "output_title": "[PARTIAL] Java process CPU and JVM memory",
+        "status": "partial",
+        "reason": "PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes."
+      },
+      {
+        "source_id": 3,
+        "source_title": "Website task count",
+        "output_id": 3,
+        "output_title": "[AWS REQUIRED] Website task count",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: DesiredTaskCount, RunningTaskCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 4,
+        "source_title": "Loki CPU & memory",
+        "output_id": 4,
+        "output_title": "[AWS REQUIRED] Loki CPU & memory",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 5,
+        "source_title": "ALB",
+        "output_id": 5,
+        "output_title": "ALB",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 6,
+        "source_title": "Request count",
+        "output_id": 6,
+        "output_title": "Application requests per minute",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 7,
+        "source_title": "Target response time",
+        "output_id": 7,
+        "output_title": "Application response duration",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 8,
+        "source_title": "Target health",
+        "output_id": 8,
+        "output_title": "[AWS REQUIRED] Target health",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 9,
+        "source_title": "ELB 5xx & rejected connections",
+        "output_id": 9,
+        "output_title": "[AWS REQUIRED] ELB 5xx & rejected connections",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, RejectedConnectionCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 10,
+        "source_title": "Aurora Serverless v2",
+        "output_id": 10,
+        "output_title": "Aurora Serverless v2",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 11,
+        "source_title": "CPU / ACU utilization",
+        "output_id": 11,
+        "output_title": "[AWS REQUIRED] CPU / ACU utilization",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 12,
+        "source_title": "Capacity & connections",
+        "output_id": 12,
+        "output_title": "[AWS REQUIRED] Capacity & connections",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 13,
+        "source_title": "Latency & storage",
+        "output_id": 13,
+        "output_title": "[AWS REQUIRED] Latency & storage",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 29,
+        "source_title": "ACU used / free",
+        "output_id": 29,
+        "output_title": "[AWS REQUIRED] ACU used / free",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+      },
+      {
+        "source_id": 14,
+        "source_title": "Redis (ECS container:redis-service)",
+        "output_id": 14,
+        "output_title": "Redis (ECS container:redis-service)",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 15,
+        "source_title": "CPU & memory",
+        "output_id": 15,
+        "output_title": "[AWS REQUIRED] CPU & memory",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 16,
+        "source_title": "Cache hit rate",
+        "output_id": 16,
+        "output_title": "[AWS REQUIRED] Cache hit rate",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: CacheHitRate. These are custom Redis metrics; no Redis or corresponding exporter is deployed."
+      },
+      {
+        "source_id": 17,
+        "source_title": "Connections & evictions",
+        "output_id": 17,
+        "output_title": "[AWS REQUIRED] Connections & evictions",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: ConnectedClients, EvictedKeys. These are custom Redis metrics; no Redis or corresponding exporter is deployed."
+      },
+      {
+        "source_id": 18,
+        "source_title": "Network",
+        "output_id": 18,
+        "output_title": "Network",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 19,
+        "source_title": "NAT gateway traffic",
+        "output_id": 19,
+        "output_title": "[AWS REQUIRED] NAT gateway traffic",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: BytesInFromDestination, BytesOutToDestination. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 20,
+        "source_title": "NAT connections & port errors",
+        "output_id": 20,
+        "output_title": "[AWS REQUIRED] NAT connections & port errors",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: ActiveConnectionCount, ErrorPortAllocation. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 21,
+        "source_title": "Storage",
+        "output_id": 21,
+        "output_title": "Storage",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 22,
+        "source_title": "Bucket size",
+        "output_id": 22,
+        "output_title": "[AWS REQUIRED] Bucket size",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 23,
+        "source_title": "Object count",
+        "output_id": 23,
+        "output_title": "[AWS REQUIRED] Object count",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 24,
+        "source_title": "Observability platform health",
+        "output_id": 24,
+        "output_title": "Observability platform health",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 25,
+        "source_title": "Kinesis stream",
+        "output_id": 25,
+        "output_title": "[AWS REQUIRED] Kinesis stream",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis: GetRecords.IteratorAgeMilliseconds, IncomingBytes, IncomingRecords, WriteProvisionedThroughputExceeded. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder."
+      },
+      {
+        "source_id": 26,
+        "source_title": "Forwarder Lambda",
+        "output_id": 26,
+        "output_title": "[AWS REQUIRED] Forwarder Lambda",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Lambda: Duration, Errors, Invocations, Throttles. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder."
+      },
+      {
+        "source_id": 27,
+        "source_title": "Loki running tasks",
+        "output_id": 27,
+        "output_title": "[AWS REQUIRED] Loki running tasks",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 28,
+        "source_title": "Loki liveness (last 20 lines)",
+        "output_id": 28,
+        "output_title": "[NOT DEPLOYED] Loki liveness (last 20 lines)",
+        "status": "not-deployed",
+        "reason": "No Loki is deployed: application logs go to Elasticsearch. Actual log-store liveness requires Elasticsearch health metrics or probes; application log activity does not prove Elasticsearch availability."
+      }
+    ],
+    "aws_required": true
+  },
+  {
+    "file": "application-logs.json",
+    "uid": "hello-world-app-logs",
+    "title": "Hello World App - Application Logs",
+    "panels": [
+      {
+        "source_id": 1,
+        "source_title": "Log lines / min",
+        "output_id": 1,
+        "output_title": "Log records (selected range)",
+        "status": "adapted",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. Stat sums time buckets across the selected range, not records per minute."
+      },
+      {
+        "source_id": 2,
+        "source_title": "Log volume by log group",
+        "output_id": 2,
+        "output_title": "[PARTIAL] Log volume by application instance",
+        "status": "partial",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. Groups the top 10 service.instance.id values instead of AWS log groups, which do not exist in the lab."
+      },
+      {
+        "source_id": 3,
+        "source_title": "Error lines",
+        "output_id": 3,
+        "output_title": "Error records",
+        "status": "adapted",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. WARN is severity_number 13-16; ERROR/FATAL is 17+. HTTP 4xx/5xx do not automatically create error-level logs."
+      },
+      {
+        "source_id": 4,
+        "source_title": "Warnings",
+        "output_id": 4,
+        "output_title": "Warning records",
+        "status": "adapted",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. WARN is severity_number 13-16; ERROR/FATAL is 17+. HTTP 4xx/5xx do not automatically create error-level logs."
+      },
+      {
+        "source_id": 5,
+        "source_title": "Errors (live)",
+        "output_id": 5,
+        "output_title": "Recent error messages",
+        "status": "adapted",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. WARN is severity_number 13-16; ERROR/FATAL is 17+. HTTP 4xx/5xx do not automatically create error-level logs."
+      },
+      {
+        "source_id": 6,
+        "source_title": "All logs",
+        "output_id": 6,
+        "output_title": "Recent application messages",
+        "status": "adapted",
+        "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
+      },
+      {
+        "source_id": 7,
+        "source_title": "Log pipeline lag",
+        "output_id": 7,
+        "output_title": "[AWS REQUIRED] Log pipeline lag",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis, AWS/Lambda: Duration, GetRecords.IteratorAgeMilliseconds. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder."
+      }
+    ],
+    "aws_required": true
+  },
+  {
+    "file": "application-usage.json",
+    "uid": "hello-world-app-usage",
+    "title": "Hello World App - Application Usage",
+    "panels": [
+      {
+        "source_id": 1,
+        "source_title": "Users",
+        "output_id": 1,
+        "output_title": "Users",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 2,
+        "source_title": "Unique users (period)",
+        "output_id": 2,
+        "output_title": "[TELEMETRY REQUIRED] Unique users (period)",
+        "status": "instrumentation-required",
+        "reason": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT."
+      },
+      {
+        "source_id": 3,
+        "source_title": "Requests (period)",
+        "output_id": 3,
+        "output_title": "Application requests (selected range)",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 4,
+        "source_title": "Error rate %",
+        "output_id": 4,
+        "output_title": "Error rate %",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 5,
+        "source_title": "p95 latency",
+        "output_id": 5,
+        "output_title": "p95 latency",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 6,
+        "source_title": "Unique users per hour",
+        "output_id": 6,
+        "output_title": "[TELEMETRY REQUIRED] Unique users per hour",
+        "status": "instrumentation-required",
+        "reason": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT."
+      },
+      {
+        "source_id": 7,
+        "source_title": "Requests per minute",
+        "output_id": 7,
+        "output_title": "Application requests per minute",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 8,
+        "source_title": "Unique users per day (30d)",
+        "output_id": 8,
+        "output_title": "[TELEMETRY REQUIRED] Unique users per day (30d)",
+        "status": "instrumentation-required",
+        "reason": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT."
+      },
+      {
+        "source_id": 9,
+        "source_title": "Traffic",
+        "output_id": 9,
+        "output_title": "Traffic",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 10,
+        "source_title": "Top 20 pages",
+        "output_id": 10,
+        "output_title": "[TELEMETRY REQUIRED] Top 20 pages",
+        "status": "instrumentation-required",
+        "reason": "The source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings."
+      },
+      {
+        "source_id": 11,
+        "source_title": "Top API/search endpoints",
+        "output_id": 11,
+        "output_title": "[TELEMETRY REQUIRED] Top API/search endpoints",
+        "status": "instrumentation-required",
+        "reason": "The source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings."
+      },
+      {
+        "source_id": 12,
+        "source_title": "Requests by status class",
+        "output_id": 12,
+        "output_title": "Application requests/min by status class",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 13,
+        "source_title": "Latency p50/p95/p99",
+        "output_id": 13,
+        "output_title": "Latency p50/p95/p99",
+        "status": "adapted",
+        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+      },
+      {
+        "source_id": 14,
+        "source_title": "Device / browser",
+        "output_id": 14,
+        "output_title": "[TELEMETRY REQUIRED] Device / browser",
+        "status": "instrumentation-required",
+        "reason": "Requires a queryable user-agent on each request. The current application logs contain method and path in message text, not structured user-agent fields. Browser/device classification is not yet collected."
+      },
+      {
+        "source_id": 15,
+        "source_title": "Bytes sent",
+        "output_id": 15,
+        "output_title": "[TELEMETRY REQUIRED] Bytes sent",
+        "status": "instrumentation-required",
+        "reason": "Requires per-response body/network byte telemetry. The available duration histogram has no byte count. Add an instrumented byte counter or structured response-size logs; record counts are not bytes."
+      },
+      {
+        "source_id": 16,
+        "source_title": "Edge & security",
+        "output_id": 16,
+        "output_title": "Edge & security",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 17,
+        "source_title": "WAF allowed vs blocked",
+        "output_id": 17,
+        "output_title": "[AWS REQUIRED] WAF allowed vs blocked",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/WAFV2: AllowedRequests, BlockedRequests. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 18,
+        "source_title": "ALB connections",
+        "output_id": 18,
+        "output_title": "[AWS REQUIRED] ALB connections",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: ActiveConnectionCount, NewConnectionCount. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 19,
+        "source_title": "ALB & target errors",
+        "output_id": 19,
+        "output_title": "[AWS REQUIRED] ALB & target errors",
+        "status": "aws-required",
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, HTTPCode_Target_4XX_Count, HTTPCode_Target_5XX_Count. OTel Java application telemetry does not measure this AWS resource."
+      },
+      {
+        "source_id": 20,
+        "source_title": "Request log",
+        "output_id": 20,
+        "output_title": "Request log",
+        "status": "layout",
+        "reason": "Original section/header retained."
+      },
+      {
+        "source_id": 21,
+        "source_title": "Recent requests",
+        "output_id": 21,
+        "output_title": "[TELEMETRY REQUIRED] Recent requests",
+        "status": "instrumentation-required",
+        "reason": "Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests."
+      }
+    ],
+    "aws_required": true
+  }
+]

@@ -1,0 +1,586 @@
+{
+  "uid": "hello-world-app-usage",
+  "title": "Hello World App - Application Usage",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "10s",
+  "tags": [
+    "observability",
+    "hello-world-app"
+  ],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 22,
+      "type": "text",
+      "title": "Dashboard integration status",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Service: **hello-world-app**. 6 adapted, 3 aws-required, 8 instrumentation-required.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Users",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "collapsed": false,
+      "id": 1
+    },
+    {
+      "id": 2,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Unique users (period)",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "description": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nThe source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Application requests (selected range)",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range]))",
+          "editorMode": "code",
+          "legendFormat": "Requests",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Error rate %",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "100 * (sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\",http_response_status_code=~\"[45]..\"}[$__range])) or (sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range])) * 0)) / sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range]))",
+          "editorMode": "code",
+          "legendFormat": "HTTP errors",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "p95 latency",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range])))",
+          "editorMode": "code",
+          "legendFormat": "p95",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 6,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Unique users per hour",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 11
+      },
+      "description": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nThe source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Application requests per minute",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqpm"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "60 * sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "requests/min",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 8,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Unique users per day (30d)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 11
+      },
+      "description": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nThe source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Traffic",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "collapsed": false,
+      "id": 9
+    },
+    {
+      "id": 10,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Top 20 pages",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "description": "The source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nThe source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Top API/search endpoints",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "description": "The source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nThe source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Application requests/min by status class",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 29
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqpm"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum by (status_class) (label_replace(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval]), \"status_class\", \"$1\", \"http_response_status_code\", \"([0-9])[0-9][0-9]\")) * 60",
+          "editorMode": "code",
+          "legendFormat": "{{status_class}}xx",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Latency p50/p95/p99",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 29
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])))",
+          "editorMode": "code",
+          "legendFormat": "p50",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])))",
+          "editorMode": "code",
+          "legendFormat": "p95",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])))",
+          "editorMode": "code",
+          "legendFormat": "p99",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 14,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Device / browser",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 29
+      },
+      "description": "Requires a queryable user-agent on each request. The current application logs contain method and path in message text, not structured user-agent fields. Browser/device classification is not yet collected.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nRequires a queryable user-agent on each request. The current application logs contain method and path in message text, not structured user-agent fields. Browser/device classification is not yet collected.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 15,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Bytes sent",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "description": "Requires per-response body/network byte telemetry. The available duration histogram has no byte count. Add an instrumented byte counter or structured response-size logs; record counts are not bytes.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nRequires per-response body/network byte telemetry. The available duration histogram has no byte count. Add an instrumented byte counter or structured response-size logs; record counts are not bytes.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Edge & security",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "collapsed": false,
+      "id": 16
+    },
+    {
+      "id": 17,
+      "type": "text",
+      "title": "[AWS REQUIRED] WAF allowed vs blocked",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 46
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/WAFV2: AllowedRequests, BlockedRequests. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/WAFV2: AllowedRequests, BlockedRequests. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 18,
+      "type": "text",
+      "title": "[AWS REQUIRED] ALB connections",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 46
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: ActiveConnectionCount, NewConnectionCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: ActiveConnectionCount, NewConnectionCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 19,
+      "type": "text",
+      "title": "[AWS REQUIRED] ALB & target errors",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 46
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, HTTPCode_Target_4XX_Count, HTTPCode_Target_5XX_Count. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, HTTPCode_Target_4XX_Count, HTTPCode_Target_5XX_Count. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Request log",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 54
+      },
+      "collapsed": false,
+      "id": 20
+    },
+    {
+      "id": 21,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Recent requests",
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 55
+      },
+      "description": "Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nRequires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    }
+  ],
+  "id": null,
+  "templating": {
+    "list": []
+  },
+  "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
+  "links": [
+    {
+      "title": "Application hub",
+      "type": "link",
+      "url": "/d/application-hub-hello-world-app",
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

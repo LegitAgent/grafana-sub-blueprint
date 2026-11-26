@@ -1,0 +1,620 @@
+{
+  "uid": "hello-world-app-infra",
+  "title": "Hello World App - Infrastructure & Platform Health",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "10s",
+  "tags": [
+    "observability",
+    "hello-world-app"
+  ],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 30,
+      "type": "text",
+      "title": "Dashboard integration status",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Service: **hello-world-app**. 2 adapted, 18 aws-required, 1 not-deployed, 1 partial.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
+      }
+    },
+    {
+      "type": "row",
+      "title": "ECS Fargate",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "collapsed": false,
+      "id": 1
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "[PARTIAL] Java process CPU and JVM memory",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^JVM memory "
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "jvm_cpu_recent_utilization_ratio{job=\"otel-collector\",exported_job=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "CPU {{exported_instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum by (exported_instance) (jvm_memory_used_bytes{job=\"otel-collector\",exported_job=\"hello-world-app\"})",
+          "editorMode": "code",
+          "legendFormat": "JVM memory {{exported_instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes."
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "[AWS REQUIRED] Website task count",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 5
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: DesiredTaskCount, RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: DesiredTaskCount, RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "[AWS REQUIRED] Loki CPU & memory",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "ALB",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "collapsed": false,
+      "id": 5
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Application requests per minute",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 14
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqpm"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "60 * sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "requests/min",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Application response duration",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 14
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum(rate(http_server_request_duration_seconds_sum{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])) / sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "mean",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])))",
+          "editorMode": "code",
+          "legendFormat": "p95",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 8,
+      "type": "text",
+      "title": "[AWS REQUIRED] Target health",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 14
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 9,
+      "type": "text",
+      "title": "[AWS REQUIRED] ELB 5xx & rejected connections",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 14
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, RejectedConnectionCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, RejectedConnectionCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Aurora Serverless v2",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "collapsed": false,
+      "id": 10
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "[AWS REQUIRED] CPU / ACU utilization",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 23
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 12,
+      "type": "text",
+      "title": "[AWS REQUIRED] Capacity & connections",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 23
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 13,
+      "type": "text",
+      "title": "[AWS REQUIRED] Latency & storage",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 23
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 29,
+      "type": "text",
+      "title": "[AWS REQUIRED] ACU used / free",
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 23
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Redis (ECS container:redis-service)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "collapsed": false,
+      "id": 14
+    },
+    {
+      "id": 15,
+      "type": "text",
+      "title": "[AWS REQUIRED] CPU & memory",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 32
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 16,
+      "type": "text",
+      "title": "[AWS REQUIRED] Cache hit rate",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 32
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: CacheHitRate. These are custom Redis metrics; no Redis or corresponding exporter is deployed.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: CacheHitRate. These are custom Redis metrics; no Redis or corresponding exporter is deployed.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 17,
+      "type": "text",
+      "title": "[AWS REQUIRED] Connections & evictions",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 32
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: ConnectedClients, EvictedKeys. These are custom Redis metrics; no Redis or corresponding exporter is deployed.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: ConnectedClients, EvictedKeys. These are custom Redis metrics; no Redis or corresponding exporter is deployed.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Network",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "collapsed": false,
+      "id": 18
+    },
+    {
+      "id": 19,
+      "type": "text",
+      "title": "[AWS REQUIRED] NAT gateway traffic",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 41
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: BytesInFromDestination, BytesOutToDestination. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: BytesInFromDestination, BytesOutToDestination. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 20,
+      "type": "text",
+      "title": "[AWS REQUIRED] NAT connections & port errors",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 41
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: ActiveConnectionCount, ErrorPortAllocation. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: ActiveConnectionCount, ErrorPortAllocation. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Storage",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "collapsed": false,
+      "id": 21
+    },
+    {
+      "id": 22,
+      "type": "text",
+      "title": "[AWS REQUIRED] Bucket size",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 50
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 23,
+      "type": "text",
+      "title": "[AWS REQUIRED] Object count",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 50
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Observability platform health",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 58
+      },
+      "collapsed": false,
+      "id": 24
+    },
+    {
+      "id": 25,
+      "type": "text",
+      "title": "[AWS REQUIRED] Kinesis stream",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 59
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis: GetRecords.IteratorAgeMilliseconds, IncomingBytes, IncomingRecords, WriteProvisionedThroughputExceeded. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis: GetRecords.IteratorAgeMilliseconds, IncomingBytes, IncomingRecords, WriteProvisionedThroughputExceeded. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 26,
+      "type": "text",
+      "title": "[AWS REQUIRED] Forwarder Lambda",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 59
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Lambda: Duration, Errors, Invocations, Throttles. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Lambda: Duration, Errors, Invocations, Throttles. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 27,
+      "type": "text",
+      "title": "[AWS REQUIRED] Loki running tasks",
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 16,
+        "y": 59
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 28,
+      "type": "text",
+      "title": "[NOT DEPLOYED] Loki liveness (last 20 lines)",
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 20,
+        "y": 59
+      },
+      "description": "No Loki is deployed: application logs go to Elasticsearch. Actual log-store liveness requires Elasticsearch health metrics or probes; application log activity does not prove Elasticsearch availability.",
+      "options": {
+        "mode": "markdown",
+        "content": "**NOT DEPLOYED**\n\nNo Loki is deployed: application logs go to Elasticsearch. Actual log-store liveness requires Elasticsearch health metrics or probes; application log activity does not prove Elasticsearch availability.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    }
+  ],
+  "id": null,
+  "templating": {
+    "list": []
+  },
+  "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
+  "links": [
+    {
+      "title": "Application hub",
+      "type": "link",
+      "url": "/d/application-hub-hello-world-app",
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

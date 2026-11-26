@@ -1,0 +1,160 @@
+{
+  "uid": "shared-cost",
+  "title": "AWS Cost - All Applications (CUR required)",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "1h",
+  "tags": [
+    "observability",
+    "hello-world-app",
+    "cost"
+  ],
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 8,
+      "type": "text",
+      "title": "Dashboard integration status",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Service: **hello-world-app**. 6 aws-required.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
+      }
+    },
+    {
+      "id": 1,
+      "type": "text",
+      "title": "About this dashboard",
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## AWS Cost and Usage Report\n\nRequires Athena, CUR, AWS access, table/account settings, and activated cost-allocation tags. The original query templates are preserved outside provisioning."
+      }
+    },
+    {
+      "id": 2,
+      "type": "text",
+      "title": "[AWS REQUIRED] Month-to-date cost",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 7
+      },
+      "description": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "[AWS REQUIRED] Forecast (MTD/day x days)",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 7
+      },
+      "description": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "[AWS REQUIRED] Daily cost by service (top 10)",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "description": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 5,
+      "type": "text",
+      "title": "[AWS REQUIRED] Cost by service (period)",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "description": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 6,
+      "type": "text",
+      "title": "[AWS REQUIRED] Cost by application tag",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      },
+      "description": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 7,
+      "type": "text",
+      "title": "[AWS REQUIRED] Top 20 resources by cost",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 22
+      },
+      "description": "Requires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires the Grafana Athena plugin, an authenticated AWS role, an Athena workgroup/results bucket, a CUR table in Glue/Athena, account_id, cur_db, cur_table, and activated application/project cost tags. The supplied SQL is an unblended usage-cost view, not a complete invoice or an amortized net-cost view. The forecast is simple linear extrapolation, not AWS Cost Explorer forecasting.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    }
+  ],
+  "id": null,
+  "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
+  "links": [
+    {
+      "title": "Application hub",
+      "type": "link",
+      "url": "/d/application-hub-hello-world-app",
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

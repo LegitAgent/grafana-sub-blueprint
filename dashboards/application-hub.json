@@ -1,0 +1,161 @@
+{
+  "uid": "application-hub-hello-world-app",
+  "title": "Application Observability - Hello World App",
+  "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "10s",
+  "tags": [
+    "observability",
+    "hello-world-app"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 10,
+      "type": "text",
+      "title": "Application Observability",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## Hello World App\n\nApplication observability using Prometheus, Elasticsearch, and Jaeger. AWS cost and resource panels show their missing dependencies; no fabricated values are used."
+      }
+    },
+    {
+      "id": 2,
+      "type": "text",
+      "title": "Overview",
+      "transparent": true,
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Traffic, latency, HTTP errors, application logs, and clearly marked AWS resource dependencies.\n\n[Open overview](/d/application-overview-hello-world-app)"
+      }
+    },
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Application Usage",
+      "transparent": true,
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Request volume, HTTP status classes, and latency. User/device/path analytics remain marked until the required request fields are collected.\n\n[Open usage](/d/hello-world-app-usage)"
+      }
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "Application Logs",
+      "transparent": true,
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Elasticsearch application messages, record counts, warnings, and errors.\n\n[Open logs](/d/hello-world-app-logs)"
+      }
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "Infrastructure & Platform Health",
+      "transparent": true,
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 12
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Java process/JVM measurements and application traffic, plus the original AWS infrastructure dependencies.\n\n[Open infrastructure](/d/hello-world-app-infra)"
+      }
+    },
+    {
+      "id": 5,
+      "type": "text",
+      "title": "AWS Cost",
+      "transparent": true,
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 12
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Actual AWS billing data is required. These dashboards display account estimates or tagged CUR costs, not fabricated local estimates.\n\n[CUR / application allocation](/d/shared-cost) ? [CloudWatch account estimates](/d/aws-account-cost-cloudwatch)"
+      }
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "Request traces",
+      "transparent": true,
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Search current traces for hello-world-app using Jaeger.\n\n[Open overview traces](/d/application-overview-hello-world-app)"
+      }
+    }
+  ],
+  "id": null,
+  "templating": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Application hub",
+      "type": "link",
+      "url": "/d/application-hub-hello-world-app",
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

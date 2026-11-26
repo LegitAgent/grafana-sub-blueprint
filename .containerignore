@@ -1,0 +1,6 @@
+.git
+.dist
+.private
+dashboard-templates
+__pycache__
+*.class

@@ -7,10 +7,8 @@
   "timezone": "browser",
   "refresh": "10s",
   "tags": [
-    "observability-lab",
-    "hello-world-app",
-    "logs",
-    "elasticsearch"
+    "observability",
+    "hello-world-app"
   ],
   "time": {
     "from": "now-24h",
@@ -21,36 +19,39 @@
   },
   "panels": [
     {
+      "id": 8,
+      "type": "text",
+      "title": "Dashboard integration status",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Service: **hello-world-app**. 5 adapted, 1 aws-required, 1 partial.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
+      }
+    },
+    {
       "id": 1,
       "type": "stat",
       "title": "Log records (selected range)",
-      "datasource": {
-        "type": "elasticsearch",
-        "uid": "fg3w309yhcohsa"
-      },
       "gridPos": {
         "h": 5,
         "w": 6,
         "x": 0,
-        "y": 0
+        "y": 4
+      },
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
       },
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         },
         "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "sum"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "auto"
       },
       "targets": [
         {
@@ -83,21 +84,33 @@
           ]
         }
       ],
-      "description": "Count of records for hello-world-app across the dashboard time range. This is a total, not a per-minute rate."
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. Stat sums time buckets across the selected range, not records per minute."
     },
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Log volume by application instance",
-      "datasource": {
-        "type": "elasticsearch",
-        "uid": "fg3w309yhcohsa"
-      },
+      "title": "[PARTIAL] Log volume by application instance",
       "gridPos": {
         "h": 8,
         "w": 18,
         "x": 6,
-        "y": 0
+        "y": 4
+      },
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
       },
       "fieldConfig": {
         "defaults": {
@@ -146,21 +159,30 @@
           ]
         }
       ],
-      "description": "Records per automatic time bucket, grouped by service.instance.id (top 10 instances). Instance IDs distinguish replicas and change on restart."
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. Groups the top 10 service.instance.id values instead of AWS log groups, which do not exist in the lab."
     },
     {
       "id": 3,
       "type": "timeseries",
       "title": "Error records",
-      "datasource": {
-        "type": "elasticsearch",
-        "uid": "fg3w309yhcohsa"
-      },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 8
+        "y": 12
+      },
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
       },
       "fieldConfig": {
         "defaults": {
@@ -199,21 +221,30 @@
           ]
         }
       ],
-      "description": "Records per time bucket with OpenTelemetry severity_number >= 17 (ERROR and FATAL). Zero is valid when the application has emitted no errors."
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. WARN is severity_number 13-16; ERROR/FATAL is 17+. HTTP 4xx/5xx do not automatically create error-level logs."
     },
     {
       "id": 4,
       "type": "timeseries",
       "title": "Warning records",
-      "datasource": {
-        "type": "elasticsearch",
-        "uid": "fg3w309yhcohsa"
-      },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 8
+        "y": 12
+      },
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
       },
       "fieldConfig": {
         "defaults": {
@@ -252,31 +283,36 @@
           ]
         }
       ],
-      "description": "Records per time bucket with OpenTelemetry severity_number 13 through 16 (WARN)."
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. WARN is severity_number 13-16; ERROR/FATAL is 17+. HTTP 4xx/5xx do not automatically create error-level logs."
     },
     {
       "id": 5,
       "type": "logs",
       "title": "Recent error messages",
-      "datasource": {
-        "type": "elasticsearch",
-        "uid": "fg3w309yhcohsa"
-      },
       "gridPos": {
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 20
       },
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": true,
-        "showLabels": false,
-        "showTime": true,
-        "showLevel": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
       },
       "targets": [
         {
@@ -302,36 +338,36 @@
           "bucketAggs": []
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
+      "options": {
+        "showTime": true,
+        "showLevel": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "enableLogDetails": true
       },
-      "description": "Up to 500 matching records within the selected dashboard time range. Refreshes every 10 seconds; this is polling, not a live stream."
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming. WARN is severity_number 13-16; ERROR/FATAL is 17+. HTTP 4xx/5xx do not automatically create error-level logs."
     },
     {
       "id": 6,
       "type": "logs",
       "title": "Recent application messages",
-      "datasource": {
-        "type": "elasticsearch",
-        "uid": "fg3w309yhcohsa"
-      },
       "gridPos": {
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 20
       },
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": true,
-        "showLabels": false,
-        "showTime": true,
-        "showLevel": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
       },
       "targets": [
         {
@@ -357,39 +393,43 @@
           "bucketAggs": []
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
+      "options": {
+        "showTime": true,
+        "showLevel": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "enableLogDetails": true
       },
-      "description": "Up to 500 matching records within the selected dashboard time range. Refreshes every 10 seconds; this is polling, not a live stream."
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
     },
     {
       "id": 7,
       "type": "text",
-      "title": "Log pipeline",
+      "title": "[AWS REQUIRED] Log pipeline lag",
       "gridPos": {
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 30
       },
-      "description": "This lab uses the OpenTelemetry Collector and Elasticsearch.",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis, AWS/Lambda: Duration, GetRecords.IteratorAgeMilliseconds. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.",
       "options": {
         "mode": "markdown",
-        "content": "**Java application -> OpenTelemetry Collector -> Elasticsearch -> Grafana**\n\nThis dashboard is scoped to **hello-world-app**, across all its replicas. Volume panels count records, not bytes; their bucket width follows the selected time range.\n\nNo Kinesis or Lambda forwarder is used. Collector queue/lag monitoring is not configured, so no pipeline-lag value is shown.\n\nIf the charts are empty, generate requests and allow time for OTLP export and dashboard refresh. Warnings and errors require corresponding log records; an HTTP 404 does not itself create an ERROR log."
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis, AWS/Lambda: Duration, GetRecords.IteratorAgeMilliseconds. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
       }
     }
   ],
   "id": null,
-  "description": "Application Logs layout adapted from the supplied CloudLens dashboard. Queries the existing OpenTelemetry Elasticsearch logs for hello-world-app. No Loki, Kinesis, CloudWatch, or AWS credentials are required.",
+  "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
   "links": [
     {
-      "title": "Metrics and traces",
+      "title": "Application hub",
       "type": "link",
-      "url": "/d/addltbg",
-      "targetBlank": false,
-      "keepTime": true
+      "url": "/d/application-hub-hello-world-app",
+      "keepTime": true,
+      "targetBlank": false
     }
   ]
 }

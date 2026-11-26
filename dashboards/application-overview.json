@@ -1,0 +1,1131 @@
+{
+  "uid": "application-overview-hello-world-app",
+  "title": "Application Observability - Hello World App - Overview",
+  "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "10s",
+  "tags": [
+    "observability",
+    "hello-world-app"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 40,
+      "type": "text",
+      "title": "Dashboard integration status",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Service: **hello-world-app**. 11 adapted, 15 aws-required, 1 instrumentation-required, 1 partial.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
+      }
+    },
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## Hello World App - Overview\n\nApplication signals are local; AWS dependencies are explicitly marked."
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "KPIs",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "collapsed": false
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "[AWS REQUIRED] 🟢 RUNNING",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "[AWS REQUIRED] 🟡 UNHEALTHY",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 5,
+      "type": "text",
+      "title": "[AWS REQUIRED] 🔴 DOWN",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. The supplied DOWN query duplicates UnHealthyHostCount; define 'down' separately before enabling it.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. The supplied DOWN query duplicates UnHealthyHostCount; define 'down' separately before enabling it.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Application requests (selected range)",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range]))",
+          "editorMode": "code",
+          "legendFormat": "Requests",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Application HTTP 4xx responses",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 12,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "(sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\",http_response_status_code=~\"4..\"}[$__range])) or (sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range])) * 0))",
+          "editorMode": "code",
+          "legendFormat": "Responses",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Application HTTP 5xx responses",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "(sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\",http_response_status_code=~\"5..\"}[$__range])) or (sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range])) * 0))",
+          "editorMode": "code",
+          "legendFormat": "Responses",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 9,
+      "type": "text",
+      "title": "[AWS REQUIRED] RUNNING TASKS",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 10,
+      "type": "text",
+      "title": "[AWS REQUIRED] DB CONNECTIONS",
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 9
+      },
+      "pluginVersion": "10.4.0",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 37,
+      "type": "row",
+      "title": "Error rate",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "collapsed": false
+    },
+    {
+      "id": 33,
+      "type": "stat",
+      "title": "ERROR RATE",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 14
+      },
+      "pluginVersion": "10.4.0",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "100 * (sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\",http_response_status_code=~\"[45]..\"}[$__range])) or (sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range])) * 0)) / sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range]))",
+          "editorMode": "code",
+          "legendFormat": "HTTP errors",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 34,
+      "type": "stat",
+      "title": "Application HTTP 4xx/5xx responses",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 14
+      },
+      "pluginVersion": "10.4.0",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "(sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\",http_response_status_code=~\"[45]..\"}[$__range])) or (sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range])) * 0))",
+          "editorMode": "code",
+          "legendFormat": "Responses",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 35,
+      "type": "stat",
+      "title": "Application requests (selected range)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 14
+      },
+      "pluginVersion": "10.4.0",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__range]))",
+          "editorMode": "code",
+          "legendFormat": "Requests",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 36,
+      "type": "timeseries",
+      "title": "Error rate trend",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "100 * (sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\",http_response_status_code=~\"[45]..\"}[$__rate_interval])) or (sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])) * 0)) / sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "HTTP errors",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Traffic, latency & health",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "collapsed": false
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Application requests per minute",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 23
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqpm"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "60 * sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "requests/min",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Application response duration",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 23
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum(rate(http_server_request_duration_seconds_sum{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])) / sum(rate(http_server_request_duration_seconds_count{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "mean",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{job=\"otel-collector\",exported_job=\"hello-world-app\"}[$__rate_interval])))",
+          "editorMode": "code",
+          "legendFormat": "p95",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
+    },
+    {
+      "id": 14,
+      "type": "text",
+      "title": "[AWS REQUIRED] ALB health target",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 23
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "Cost (us-east-1 billing metrics)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "collapsed": false
+    },
+    {
+      "id": 31,
+      "type": "text",
+      "title": "[AWS REQUIRED] Total estimated charges",
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 0,
+        "y": 32
+      },
+      "pluginVersion": "10.4.0",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 16,
+      "type": "text",
+      "title": "[AWS REQUIRED] Daily cost by service",
+      "gridPos": {
+        "h": 8,
+        "w": 20,
+        "x": 4,
+        "y": 32
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "Logs",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "collapsed": false
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Application log volume",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 41
+      },
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\"",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "id": "2",
+              "type": "date_histogram",
+              "field": "@timestamp",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
+    },
+    {
+      "id": 19,
+      "type": "logs",
+      "title": "Application logs",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 41
+      },
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\"",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "logs",
+              "settings": {
+                "limit": "500"
+              }
+            }
+          ],
+          "bucketAggs": []
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLevel": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "enableLogDetails": true
+      },
+      "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Recent errors (status >= 400)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 49
+      },
+      "collapsed": false
+    },
+    {
+      "id": 21,
+      "type": "text",
+      "title": "[TELEMETRY REQUIRED] Recent error requests",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 50
+      },
+      "description": "Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests.",
+      "options": {
+        "mode": "markdown",
+        "content": "**TELEMETRY REQUIRED**\n\nRequires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 22,
+      "type": "row",
+      "title": "Compute & data stores",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 60
+      },
+      "collapsed": false
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "[PARTIAL] Java process CPU and JVM memory",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 61
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^JVM memory "
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "jvm_cpu_recent_utilization_ratio{job=\"otel-collector\",exported_job=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "CPU {{exported_instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum by (exported_instance) (jvm_memory_used_bytes{job=\"otel-collector\",exported_job=\"hello-world-app\"})",
+          "editorMode": "code",
+          "legendFormat": "JVM memory {{exported_instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes."
+    },
+    {
+      "id": 24,
+      "type": "text",
+      "title": "[AWS REQUIRED] Aurora CPU & capacity",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 61
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 25,
+      "type": "text",
+      "title": "[AWS REQUIRED] Redis CPU & memory (ECS container)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 61
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 26,
+      "type": "row",
+      "title": "Storage",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 69
+      },
+      "collapsed": false
+    },
+    {
+      "id": 27,
+      "type": "text",
+      "title": "[AWS REQUIRED] S3 bucket size",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 70
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 28,
+      "type": "text",
+      "title": "[AWS REQUIRED] S3 object count",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 70
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "title": "RDS",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 78
+      },
+      "collapsed": false
+    },
+    {
+      "id": 30,
+      "type": "text",
+      "title": "[AWS REQUIRED] RDS CPU",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 79
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 38,
+      "type": "text",
+      "title": "[AWS REQUIRED] RDS freeable memory",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 79
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 32,
+      "type": "text",
+      "title": "[AWS REQUIRED] RDS connections",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 79
+      },
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "options": {
+        "mode": "markdown",
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+      }
+    },
+    {
+      "id": 39,
+      "title": "Recent application traces",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "jaeger",
+        "uid": "dg3vnda5rti4gc"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "jaeger",
+            "uid": "dg3vnda5rti4gc"
+          },
+          "queryType": "search",
+          "service": "hello-world-app",
+          "limit": 20,
+          "query": ""
+        }
+      ],
+      "description": "Searches current Jaeger traces by service instead of a fixed trace ID. Jaeger compatibility with public sharing is not assumed."
+    }
+  ],
+  "id": null,
+  "templating": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Application hub",
+      "type": "link",
+      "url": "/d/application-hub-hello-world-app",
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}
