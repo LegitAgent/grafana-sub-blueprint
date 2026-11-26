@@ -1,0 +1,395 @@
+{
+  "uid": "hello-world-app-logs",
+  "title": "Hello World App - Application Logs",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "10s",
+  "tags": [
+    "observability-lab",
+    "hello-world-app",
+    "logs",
+    "elasticsearch"
+  ],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Log records (selected range)",
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\"",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "id": "2",
+              "type": "date_histogram",
+              "field": "@timestamp",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Count of records for hello-world-app across the dashboard time range. This is a total, not a per-minute rate."
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Log volume by application instance",
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\"",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "id": "3",
+              "type": "terms",
+              "field": "resource.attributes.service.instance.id",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "_count"
+              }
+            },
+            {
+              "id": "2",
+              "type": "date_histogram",
+              "field": "@timestamp",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Records per automatic time bucket, grouped by service.instance.id (top 10 instances). Instance IDs distinguish replicas and change on restart."
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Error records",
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\" AND severity_number:[17 TO *]",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "id": "2",
+              "type": "date_histogram",
+              "field": "@timestamp",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Records per time bucket with OpenTelemetry severity_number >= 17 (ERROR and FATAL). Zero is valid when the application has emitted no errors."
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Warning records",
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\" AND severity_number:[13 TO 16]",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "id": "2",
+              "type": "date_histogram",
+              "field": "@timestamp",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Records per time bucket with OpenTelemetry severity_number 13 through 16 (WARN)."
+    },
+    {
+      "id": 5,
+      "type": "logs",
+      "title": "Recent error messages",
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showLabels": false,
+        "showTime": true,
+        "showLevel": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\" AND severity_number:[17 TO *]",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "logs",
+              "settings": {
+                "limit": "500"
+              }
+            }
+          ],
+          "bucketAggs": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "description": "Up to 500 matching records within the selected dashboard time range. Refreshes every 10 seconds; this is polling, not a live stream."
+    },
+    {
+      "id": 6,
+      "type": "logs",
+      "title": "Recent application messages",
+      "datasource": {
+        "type": "elasticsearch",
+        "uid": "fg3w309yhcohsa"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showLabels": false,
+        "showTime": true,
+        "showLevel": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "elasticsearch",
+            "uid": "fg3w309yhcohsa"
+          },
+          "query": "resource.attributes.service.name:\"hello-world-app\"",
+          "queryType": "lucene",
+          "editorType": "builder",
+          "timeField": "@timestamp",
+          "alias": "",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "logs",
+              "settings": {
+                "limit": "500"
+              }
+            }
+          ],
+          "bucketAggs": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "description": "Up to 500 matching records within the selected dashboard time range. Refreshes every 10 seconds; this is polling, not a live stream."
+    },
+    {
+      "id": 7,
+      "type": "text",
+      "title": "Log pipeline",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "description": "This lab uses the OpenTelemetry Collector and Elasticsearch.",
+      "options": {
+        "mode": "markdown",
+        "content": "**Java application -> OpenTelemetry Collector -> Elasticsearch -> Grafana**\n\nThis dashboard is scoped to **hello-world-app**, across all its replicas. Volume panels count records, not bytes; their bucket width follows the selected time range.\n\nNo Kinesis or Lambda forwarder is used. Collector queue/lag monitoring is not configured, so no pipeline-lag value is shown.\n\nIf the charts are empty, generate requests and allow time for OTLP export and dashboard refresh. Warnings and errors require corresponding log records; an HTTP 404 does not itself create an ERROR log."
+      }
+    }
+  ],
+  "id": null,
+  "description": "Application Logs layout adapted from the supplied CloudLens dashboard. Queries the existing OpenTelemetry Elasticsearch logs for hello-world-app. No Loki, Kinesis, CloudWatch, or AWS credentials are required.",
+  "links": [
+    {
+      "title": "Metrics and traces",
+      "type": "link",
+      "url": "/d/addltbg",
+      "targetBlank": false,
+      "keepTime": true
+    }
+  ]
+}

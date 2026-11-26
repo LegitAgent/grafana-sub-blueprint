@@ -196,6 +196,16 @@ The `standard` StorageClass uses local-path provisioning. Requests are initial e
 
 Pinned lab versions include Grafana **13.3.0**, Jaeger **2.20.0** (kept for the query-API compatibility tested in this lab), Collector **0.165.0**, Elasticsearch **9.5.6**, Argo CD **3.6.2**, and Contour chart **0.9.0**. Prometheus's base image and Kind's default node image are not currently pinned, so fresh builds are not fully version-reproducible.
 
+## Application logs dashboard
+
+Open [Hello World App - Application Logs](http://grafana.localhost:9091/d/hello-world-app-logs) in the **Observability Lab** folder. The source is [dashboards/application-logs.json](dashboards/application-logs.json), adapted from the supplied CloudLens application logs layout.
+
+It uses the existing Elasticsearch data source (`fg3w309yhcohsa`) and filters `resource.attributes.service.name:"hello-world-app"` across all replicas. Panels show the selected-range record total, volume by application instance (top 10), warning/error counts, and up to 500 recent messages. Warning/error classification uses OTel severity numbers; an HTTP 404 does not automatically produce an error-level log. Charts count records, not bytes, and refresh every 10 seconds. Generate application requests if the selected period has no logs.
+
+The Grafana Containerfile already copies `dashboards/`, so future Grafana image builds include this file. For an existing installation, import the JSON through **Dashboards > New > Import** into **Observability Lab**, or deploy a rebuilt Grafana image using the image-update workflow above. A fresh EKS installation is not required. This dashboard does not configure public sharing.
+
+Reference: [Grafana Elasticsearch query editor](https://grafana.com/docs/grafana/latest/datasources/elasticsearch/query-editor/).
+
 ## Alternative: Compose only
 
 After installing the Podman/WSL prerequisites, run `bash local_setup.sh`. This starts the container-only stack from `compose.yaml`, without Kind, Argo CD, or ingress. Use `localhost:8000` for Java, `:3000` for Grafana, `:9090` for Prometheus, `:16686` for Jaeger, and `:9200` for Elasticsearch. Choose this or Kubernetes for normal use rather than running duplicate stacks unnecessarily.
