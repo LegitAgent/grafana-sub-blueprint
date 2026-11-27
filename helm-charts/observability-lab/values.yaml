@@ -4,7 +4,7 @@ javaApp:
   replicas: 5
   image:
     repository: localhost/java-app-lab
-    tag: "1"
+    tag: "db-1"
     pullPolicy: Never # when to dl container image
 
 otelCollector:

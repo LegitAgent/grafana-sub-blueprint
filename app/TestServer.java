@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -14,6 +17,13 @@ public class TestServer {
     private static final Logger logger = Logger.getLogger("otel-logger");
     public static void main(String[] args) {
         try {
+            // check database connectivity at startup
+            String dbUrl = System.getenv("DB_URL");
+            String dbUser = System.getenv("DB_USER");
+            String dbPassword = System.getenv("DB_PASSWORD");
+            try (Connection connection = DriverManager.getConnection(dbUrl, dbUser, dbPassword)) {
+                logger.info("Connected to PostgreSQL");
+            }
             // open port, 0.0.0.0 for wildcard connections
             HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", 8000), 0);
             server.createContext("/", new MyHandler()); // root
@@ -22,8 +32,8 @@ public class TestServer {
             server.start();
 
             logger.info("Server is now running on port 8000: http://localhost:8000");
-        } catch (IOException e) {
-            logger.log(Level.SEVERE, "Error starting the server", e);
+        } catch (IOException | SQLException e) {
+            logger.log(Level.SEVERE, "Error starting the application", e);
         }
     }
 

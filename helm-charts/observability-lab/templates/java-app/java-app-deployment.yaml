@@ -18,6 +18,19 @@ spec:
       - name: hello-world-app
         image: "{{ .Values.javaApp.image.repository }}:{{ .Values.javaApp.image.tag }}"
         imagePullPolicy: {{ .Values.javaApp.image.pullPolicy }}
+        env:
+        - name: DB_URL
+          value: "jdbc:postgresql://postgresql:5432/{{ .Values.postgresql.database }}"
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.postgresql.existingSecret | quote }}
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.postgresql.existingSecret | quote }}
+              key: password
         ports:
         - containerPort: 8000
     

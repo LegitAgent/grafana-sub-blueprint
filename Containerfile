@@ -5,6 +5,7 @@ WORKDIR /app
 
 COPY app/*.java ./
 COPY otel/opentelemetry-javaagent.jar ./otel/
+COPY lib/*.jar ./lib/
 
 RUN javac *.java
 # ENV vars
@@ -16,4 +17,4 @@ ENV OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
 
 EXPOSE 8000
 
-CMD [ "java", "-javaagent:otel/opentelemetry-javaagent.jar", "TestServer" ]
+CMD ["java", "-javaagent:otel/opentelemetry-javaagent.jar", "-cp", ".:lib/*", "TestServer"]
