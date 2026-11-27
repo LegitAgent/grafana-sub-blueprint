@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: StatefulSet # deployment except distinct storage, tag, and have ordered deletion/creation processes
+metadata:
+  name: postgresql
+  labels:
+    app: postgresql
+spec:
+  replicas: {{ .Values.postgresql.replicas }}
+  selector: # get all pods with this label
+    matchLabels: 
+      app: postgresql
+  template: # stamp all pods with this label
+    metadata:
+      labels:
+        app: postgresql
+    spec:
+      containers:
+      - name: postgresql-set
+        image: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
+        imagePullPolicy: {{ .Values.postgresql.image.pullPolicy }}
+        volumeMounts:
+        - name: postgresql-data
+          mountPath: /var/lib/postgresql
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_DB
+          value: {{ .Values.postgresql.database | quote }}
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.postgresql.existingSecret | quote }}
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.postgresql.existingSecret | quote }}
+              key: password
+      volumes:
+      - name: postgresql-data
+        persistentVolumeClaim:
+          claimName: postgresql-data
+  serviceName: postgresql
+    
