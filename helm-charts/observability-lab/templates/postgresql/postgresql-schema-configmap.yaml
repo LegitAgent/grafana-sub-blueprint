@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgresql-schema
+data:
+  schema.sql: |
+{{ .Files.Get "files/postgresql-schema.sql" | indent 4 }}

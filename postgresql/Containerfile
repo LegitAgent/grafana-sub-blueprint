@@ -1,0 +1,3 @@
+# Compose-only image: embed initialization SQL so remote Podman needs no host bind.
+FROM docker.io/library/postgres:18.7-bookworm
+COPY helm-charts/observability-lab/files/postgresql-schema.sql /docker-entrypoint-initdb.d/001-schema.sql

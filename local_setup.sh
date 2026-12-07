@@ -77,5 +77,13 @@ done
 export CONTAINER_HOST="unix://$socket"
 export PODMAN_COMPOSE_PROVIDER=/usr/bin/podman-compose
 
+# Reuse the same password on subsequent runs with an existing PostgreSQL volume.
+if [[ -z "${POSTGRES_PASSWORD:-}" ]]; then
+    read -r -s -p "PostgreSQL labadmin password (reuse the existing one on reruns): " POSTGRES_PASSWORD
+    printf '\n'
+fi
+[[ -n "$POSTGRES_PASSWORD" ]] || { echo "Database password cannot be empty" >&2; exit 1; }
+export POSTGRES_PASSWORD
 podman compose up --build -d
+unset POSTGRES_PASSWORD
 podman compose ps

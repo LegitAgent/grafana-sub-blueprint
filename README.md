@@ -178,7 +178,7 @@ All entries are TCP. Internal Services are reachable inside Kubernetes, not dire
 
 ## Configuration, persistence, and updates
 
-The observability chart currently requests **three Java replicas** and one replica of each backend. The namespaces are `default` (application), `projectcontour` (ingress infrastructure), and `argocd` (GitOps controller).
+The observability chart currently requests **five Java replicas** and one replica of each backend. The namespaces are `default` (application), `projectcontour` (ingress infrastructure), and `argocd` (GitOps controller).
 
 | Data | PVC | Request | Container mount |
 | --- | --- | --- | --- |
@@ -186,6 +186,7 @@ The observability chart currently requests **three Java replicas** and one repli
 | Grafana database | `grafana-data` | 1Gi | `/var/lib/grafana` |
 | Traces | `jaeger-data` | 1Gi | `/var/lib/jaeger` |
 | Logs | `elasticsearch-data` | 2Gi | `/usr/share/elasticsearch/data` |
+| Application database | `postgresql-data` | 2Gi | `/var/lib/postgresql` |
 
 The `standard` StorageClass uses local-path provisioning. Requests are initial estimates, not enforced disk quotas. PVC-backed data survives Pod replacement; deleting the Kind cluster or its Podman machine loses local storage. Jaeger keeps primary traces for 48 hours and archived traces for 30 days; the archive is not populated automatically. Elasticsearch authentication is disabled for this local lab.
 
@@ -194,7 +195,7 @@ The `standard` StorageClass uses local-path provisioning. Requests are initial e
 - **Java/dashboard/image changes:** update the image tag consistently in Compose build definitions, chart values, and the script's `images` array; rebuild and import it into Kind before syncing that Git change. Reusing `:1` does not automatically replace running Pods. Export Grafana UI dashboard edits back into `dashboards/`; provisioning uses fixed data source UIDs.
 - **Separate bootstrap resources:** the script manages Contour, Argo CD installation, and Argo CD's ingress. The observability Application does not manage these itself.
 
-Pinned lab versions include Grafana **13.3.0**, Jaeger **2.20.0** (kept for the query-API compatibility tested in this lab), Collector **0.165.0**, Elasticsearch **9.5.6**, Argo CD **3.6.2**, and Contour chart **0.9.0**. Prometheus's base image and Kind's default node image are not currently pinned, so fresh builds are not fully version-reproducible.
+Pinned lab versions include Grafana **13.3.2**, Jaeger **2.20.0** (kept for the query-API compatibility tested in this lab), Collector **0.166.0**, Elasticsearch **9.5.6**, Argo CD **3.6.4**, and Contour chart **0.9.0**. Prometheus is pinned to **v3.16.0**. Kind's default node image is still selected by the installed Kind version.
 
 ## Application dashboards
 
@@ -239,3 +240,34 @@ Do not delete machines, remove PVCs, or flush firewall rules as routine troubles
 `app/`: Java source. Component folders: Containerfiles and configuration. `dashboards/`: exported dashboards. `helm-charts/observability-lab/`: application chart. `argocd/`: Application and UI Ingress. `kind-config.yaml`: node/host mappings. `contour-values.yaml`: ingress infrastructure values. `archive/k8s/`: earlier standalone manifests, not the current deployment source.
 
 [Java agent](https://opentelemetry.io/docs/zero-code/java/agent/getting-started/) · [Collector](https://opentelemetry.io/docs/collector/configuration/) · [Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) · [Grafana provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/) · [Jaeger](https://www.jaegertracing.io/docs/2.20/) · [Elasticsearch](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-docker-basic) · [Kind](https://kind.sigs.k8s.io/docs/user/configuration/) · [Contour](https://projectcontour.io/getting-started/) · [Kubernetes storage](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) · [Argo CD automated sync](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)
+
+## Database and Kubernetes metrics setup
+
+The Kubernetes script prompts for a PostgreSQL password only when the
+`postgresql-credentials` Secret does not exist. It preserves existing credentials;
+changing a Secret alone does not change an initialized database password.
+The chart runs an idempotent schema Job after PostgreSQL is ready and before
+Java rolls out. It creates `public.sample_table` without deleting existing rows.
+The SQL lives in `helm-charts/observability-lab/files/postgresql-schema.sql`.
+Future schema alterations need explicit migrations; `CREATE TABLE IF NOT EXISTS`
+does not modify an existing table. Test reads at `/get-notes` (an empty table
+returns an empty successful response).
+
+Compose mode also includes PostgreSQL. `local_setup.sh` prompts for its password;
+reuse the same password with an existing volume. Its initialization SQL runs only
+when PostgreSQL initializes empty storage. PostgreSQL port 5432 stays internal.
+The Compose PostgreSQL image embeds the initialization SQL; no host bind mount
+is required. Kubernetes uses the official PostgreSQL image plus a ConfigMap/Job.
+
+The pinned kube-state-metrics chart dependency exposes Kubernetes object state at
+`kube-state-metrics:8080/metrics`, scraped internally every 15 seconds. No new host
+port is opened. Query `kube_pod_container_status_restarts_total` or
+`kube_deployment_status_replicas_available` in Grafana's Prometheus Explore view.
+This does not yet collect container CPU/memory or add Kubecost, and existing
+dashboard placeholder panels have not yet been replaced.
+
+After editing dependencies, run `helm dependency build helm-charts/observability-lab`.
+Commit Chart.yaml and Chart.lock with the chart changes. Argo CD reads Git, so
+local edits are deployed only after they are pushed. Prometheus restarts when its
+chart configuration checksum changes. Jaeger remains pinned at 2.20.0 pending a
+separate Grafana query-API compatibility test.

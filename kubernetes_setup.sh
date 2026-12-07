@@ -157,10 +157,10 @@ kube_cmd wait --for=condition=Ready nodes --all --timeout=120s
 
 # load all custom images into the kind node
 images=(
-    localhost/java-app-lab:1
-    localhost/grafana-setup-lab:1
-    localhost/otel-collector-setup-lab:1
-    localhost/prometheus-setup-lab:1
+    localhost/java-app-lab:db-2
+    localhost/grafana-setup-lab:2
+    localhost/otel-collector-setup-lab:2
+    localhost/prometheus-setup-lab:2
     localhost/jaeger-setup-lab:1
 )
 
@@ -202,7 +202,7 @@ kube_cmd create namespace argocd --dry-run=client -o yaml |
     kube_cmd apply -f -
 
 # install argocd version
-argocd_version=v3.6.2
+argocd_version=v3.6.4
 kube_cmd apply --server-side \
     --namespace argocd \
     --filename "https://raw.githubusercontent.com/argoproj/argo-cd/${argocd_version}/manifests/install.yaml"
@@ -212,6 +212,20 @@ kube_cmd --namespace argocd wait \
     --for=condition=Available deployment --all --timeout=300s
 kube_cmd --namespace argocd rollout status \
     statefulset/argocd-application-controller --timeout=300s
+
+# Keep existing credentials: changing the Secret does not change an initialized DB password.
+existing_db_secret=$(kube_cmd --namespace default get secret postgresql-credentials \
+    --ignore-not-found -o name | tr -d '\r')
+if [[ -z "$existing_db_secret" ]]; then
+    read -r -s -p "Choose the PostgreSQL labadmin password: " pg_password
+    printf '\n'
+    [[ -n "$pg_password" ]] || { echo "Database password cannot be empty" >&2; exit 1; }
+    # Stream the Secret to kubectl; do not write credentials into the repository.
+    password_b64=$(printf '%s' "$pg_password" | base64 | tr -d '\r\n')
+    printf '{"apiVersion":"v1","kind":"Secret","metadata":{"name":"postgresql-credentials","namespace":"default"},"type":"Opaque","data":{"username":"bGFiYWRtaW4=","password":"%s"}}\n' "$password_b64" |
+        kube_cmd apply -f -
+    unset pg_password password_b64
+fi
 
 # auto fill argocd application
 kube_cmd apply \
@@ -235,7 +249,8 @@ cert_dir="$HOME/.local/share/observability-lab/tls"
 mkdir -p "$cert_dir"
 chmod 700 "$cert_dir"
 
-if [[ ! -s "$cert_dir/tls.key" || ! -s "$cert_dir/tls.crt" ]]; then
+if [[ ! -s "$cert_dir/tls.key" || ! -s "$cert_dir/tls.crt" ]] || \
+    ! openssl x509 -checkend 86400 -noout -in "$cert_dir/tls.crt" >/dev/null 2>&1; then
     (
         umask 077
 

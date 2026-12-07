@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: hello-world-app
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
   labels:
     app: java-app
 spec:

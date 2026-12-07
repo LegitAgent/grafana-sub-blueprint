@@ -22,3 +22,8 @@ data:
       - job_name: otel-collector
         static_configs:
         - targets: ['otel-collector:8889']
+
+      # Kubernetes object state (replicas, readiness, restarts); not CPU usage.
+      - job_name: kube-state-metrics
+        static_configs:
+        - targets: ['kube-state-metrics:8080']

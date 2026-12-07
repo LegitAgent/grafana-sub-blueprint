@@ -1,6 +1,6 @@
 services:
   java-app:
-    image: localhost/java-app-lab:1
+    image: localhost/java-app-lab:db-2
     build:
       context: .
       dockerfile: Containerfile
@@ -8,9 +8,16 @@ services:
       - observability
     ports:
       - 8000:8000
+    environment:
+      DB_URL: jdbc:postgresql://postgresql:5432/appdb
+      DB_USER: labadmin
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-}
+    depends_on:
+      postgresql:
+        condition: service_healthy
 
   grafana:
-    image: localhost/grafana-setup-lab:1
+    image: localhost/grafana-setup-lab:2
     build:
       context: .
       dockerfile: grafana/Containerfile
@@ -22,7 +29,7 @@ services:
       - 3000:3000
 
   otel-collector:
-    image: localhost/otel-collector-setup-lab:1
+    image: localhost/otel-collector-setup-lab:2
     build:
       context: .
       dockerfile: otel/Containerfile
@@ -30,7 +37,7 @@ services:
       - observability
 
   prometheus:
-    image: localhost/prometheus-setup-lab:1
+    image: localhost/prometheus-setup-lab:2
     build:
       context: .
       dockerfile: prometheus/Containerfile
@@ -67,6 +74,25 @@ services:
     ports:
       - 9200:9200
 
+  postgresql:
+    image: localhost/postgresql-setup-lab:1
+    build:
+      context: .
+      dockerfile: postgresql/Containerfile
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: labadmin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - postgresql-data:/var/lib/postgresql
+    networks:
+      - observability
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U labadmin -d appdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
 networks:
   observability:
     # external: true # only for existing
@@ -78,3 +104,4 @@ volumes:
     # external: true # same thing
   jaeger-data:
   elasticsearch-data:
+  postgresql-data:
