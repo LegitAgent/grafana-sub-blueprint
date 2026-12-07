@@ -5,3 +5,8 @@ name: observability-lab
 version: 0.1.0
 description: Local observability lab with Java, OpenTelemetry, Grafana, and telemetry backends.
 type: application
+
+dependencies:
+  - name: kube-state-metrics
+    version: "9.1.1"
+    repository: https://prometheus-community.github.io/helm-charts/
