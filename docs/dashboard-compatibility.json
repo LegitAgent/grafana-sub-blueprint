@@ -232,17 +232,17 @@
         "source_id": 23,
         "source_title": "Website CPU & memory",
         "output_id": 23,
-        "output_title": "[PARTIAL] Java process CPU and JVM memory",
-        "status": "partial",
-        "reason": "PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes."
+        "output_title": "Java container CPU and memory",
+        "status": "adapted",
+        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data."
       },
       {
         "source_id": 24,
         "source_title": "Aurora CPU & capacity",
         "output_id": 24,
-        "output_title": "[AWS REQUIRED] Aurora CPU & capacity",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
+        "output_title": "PostgreSQL container CPU and memory",
+        "status": "adapted",
+        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
       },
       {
         "source_id": 25,
@@ -288,17 +288,17 @@
         "source_id": 30,
         "source_title": "RDS CPU",
         "output_id": 30,
-        "output_title": "[AWS REQUIRED] RDS CPU",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
+        "output_title": "PostgreSQL container CPU usage",
+        "status": "adapted",
+        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
       },
       {
         "source_id": 31,
         "source_title": "RDS freeable memory",
         "output_id": 38,
-        "output_title": "[AWS REQUIRED] RDS freeable memory",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
+        "output_title": "PostgreSQL container memory working set",
+        "status": "adapted",
+        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
       },
       {
         "source_id": 32,
@@ -496,7 +496,7 @@
         "source_id": 1,
         "source_title": "ECS Fargate",
         "output_id": 1,
-        "output_title": "ECS Fargate",
+        "output_title": "Kubernetes application workloads",
         "status": "layout",
         "reason": "Original section/header retained."
       },
@@ -504,9 +504,9 @@
         "source_id": 2,
         "source_title": "Website CPU & memory",
         "output_id": 2,
-        "output_title": "[PARTIAL] Java process CPU and JVM memory",
-        "status": "partial",
-        "reason": "PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes."
+        "output_title": "Java container CPU and memory",
+        "status": "adapted",
+        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data."
       },
       {
         "source_id": 3,
@@ -520,15 +520,15 @@
         "source_id": 4,
         "source_title": "Loki CPU & memory",
         "output_id": 4,
-        "output_title": "[AWS REQUIRED] Loki CPU & memory",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Elasticsearch container CPU and memory",
+        "status": "adapted",
+        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. Elasticsearch is the local log backend; no Loki workload is measured."
       },
       {
         "source_id": 5,
         "source_title": "ALB",
         "output_id": 5,
-        "output_title": "ALB",
+        "output_title": "Application traffic and Kubernetes availability",
         "status": "layout",
         "reason": "Original section/header retained."
       },
@@ -568,7 +568,7 @@
         "source_id": 10,
         "source_title": "Aurora Serverless v2",
         "output_id": 10,
-        "output_title": "Aurora Serverless v2",
+        "output_title": "PostgreSQL (remaining AWS-specific panels marked)",
         "status": "layout",
         "reason": "Original section/header retained."
       },
@@ -576,9 +576,9 @@
         "source_id": 11,
         "source_title": "CPU / ACU utilization",
         "output_id": 11,
-        "output_title": "[AWS REQUIRED] CPU / ACU utilization",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
+        "output_title": "PostgreSQL container CPU and memory",
+        "status": "adapted",
+        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
       },
       {
         "source_id": 12,

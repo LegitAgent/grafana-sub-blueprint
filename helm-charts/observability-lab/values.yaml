@@ -25,7 +25,7 @@ grafana:
   replicas: 1
   image:
     repository: localhost/grafana-setup-lab
-    tag: "3"
+    tag: "4"
     pullPolicy: Never
 
 jaeger:

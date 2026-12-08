@@ -30,6 +30,10 @@ No missing series is silently converted to a healthy zero.
 
 Reference: https://github.com/kubernetes/kube-state-metrics/tree/main/docs/metrics/workload
 
+Container CPU/memory panels now use kubelet/cAdvisor: CPU in cores and memory
+working-set bytes. These are separate from JVM heap and do not measure Aurora
+capacity, database connections, or database freeable memory.
+
 ## Per-panel requirements
 
 ### application-overview.json
@@ -64,15 +68,15 @@ Reference: https://github.com/kubernetes/kube-state-metrics/tree/main/docs/metri
 | Recent errors (status >= 400) | layout | Original section/header retained. |
 | [TELEMETRY REQUIRED] Recent error requests | instrumentation-required | Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests. |
 | Compute & data stores | layout | Original section/header retained. |
-| [PARTIAL] Java process CPU and JVM memory | partial | PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes. |
-| [AWS REQUIRED] Aurora CPU & capacity | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| Java container CPU and memory | adapted | Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. |
+| PostgreSQL container CPU and memory | adapted | Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry. |
 | [AWS REQUIRED] Redis CPU & memory (ECS container) | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource. |
 | Storage | layout | Original section/header retained. |
 | [AWS REQUIRED] S3 bucket size | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource. |
 | [AWS REQUIRED] S3 object count | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource. |
 | RDS | layout | Original section/header retained. |
-| [AWS REQUIRED] RDS CPU | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
-| [AWS REQUIRED] RDS freeable memory | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| PostgreSQL container CPU usage | adapted | Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry. |
+| PostgreSQL container memory working set | adapted | Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry. |
 | [AWS REQUIRED] RDS connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
 
 ### application-hub.json
@@ -113,17 +117,17 @@ Reference: https://github.com/kubernetes/kube-state-metrics/tree/main/docs/metri
 
 | Panel | Status | Requirement |
 | --- | --- | --- |
-| ECS Fargate | layout | Original section/header retained. |
-| [PARTIAL] Java process CPU and JVM memory | partial | PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes. |
+| Kubernetes application workloads | layout | Original section/header retained. |
+| Java container CPU and memory | adapted | Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. |
 | Java desired and available replicas | adapted | Kubernetes deployment replicas replacing ECS desired/running tasks. |
-| [AWS REQUIRED] Loki CPU & memory | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource. |
-| ALB | layout | Original section/header retained. |
+| Elasticsearch container CPU and memory | adapted | Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. Elasticsearch is the local log backend; no Loki workload is measured. |
+| Application traffic and Kubernetes availability | layout | Original section/header retained. |
 | Application requests per minute | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
 | Application response duration | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
 | Java replica availability | adapted | Kubernetes deployment availability replacing ALB target health. Does not measure requests rejected at ingress. |
 | [AWS REQUIRED] ELB 5xx & rejected connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, RejectedConnectionCount. OTel Java application telemetry does not measure this AWS resource. |
-| Aurora Serverless v2 | layout | Original section/header retained. |
-| [AWS REQUIRED] CPU / ACU utilization | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| PostgreSQL (remaining AWS-specific panels marked) | layout | Original section/header retained. |
+| PostgreSQL container CPU and memory | adapted | Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry. |
 | [AWS REQUIRED] Capacity & connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
 | [AWS REQUIRED] Latency & storage | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
 | [AWS REQUIRED] ACU used / free | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |

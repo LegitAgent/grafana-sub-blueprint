@@ -3,7 +3,7 @@
   "title": "Application Observability - Hello World App - Overview",
   "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "editable": true,
   "timezone": "browser",
   "refresh": "10s",
@@ -44,7 +44,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Service: **hello-world-app**. 16 adapted, 10 aws-required, 1 instrumentation-required, 1 partial.\n\nKubernetes panels use kube-state-metrics. AWS REQUIRED and TELEMETRY REQUIRED panels still need their stated sources; missing data is not replaced with zero. See docs/dashboard-compatibility.md."
+        "content": "Service: **hello-world-app**. 20 adapted, 7 aws-required, 1 instrumentation-required.\n\nKubernetes object state: kube-state-metrics. Container CPU/memory: kubelet/cAdvisor. Remaining requirement panels need their stated sources. See docs/dashboard-compatibility.md."
       }
     },
     {
@@ -472,10 +472,10 @@
         "y": 9
       },
       "pluginVersion": "10.4.0",
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed. Database connections and query/I/O statistics still need a database exporter; container CPU/memory is available separately through cAdvisor.",
       "options": {
         "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed. Database connections and query/I/O statistics still need a database exporter; container CPU/memory is available separately through cAdvisor.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
       }
     },
     {
@@ -1096,27 +1096,29 @@
     },
     {
       "id": 23,
-      "type": "timeseries",
-      "title": "[PARTIAL] Java process CPU and JVM memory",
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 0,
         "y": 61
       },
+      "type": "timeseries",
+      "title": "Java container CPU and memory",
+      "description": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data.",
       "datasource": {
         "type": "prometheus",
         "uid": "cg3spvirq72tcb"
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit"
+          "unit": "cores",
+          "min": 0
         },
         "overrides": [
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^JVM memory "
+              "options": "^Working set "
             },
             "properties": [
               {
@@ -1126,6 +1128,10 @@
               {
                 "id": "custom.axisPlacement",
                 "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Memory working set"
               }
             ]
           }
@@ -1138,9 +1144,9 @@
             "type": "prometheus",
             "uid": "cg3spvirq72tcb"
           },
-          "expr": "jvm_cpu_recent_utilization_ratio{job=\"otel-collector\",exported_job=\"hello-world-app\"}",
+          "expr": "sum by (node, pod) (rate(container_cpu_usage_seconds_total{job=\"kubernetes-cadvisor\",namespace=\"default\",container=\"hello-world-app\"}[$__rate_interval]))",
           "editorMode": "code",
-          "legendFormat": "CPU {{exported_instance}}",
+          "legendFormat": "CPU {{node}} / {{pod}}",
           "instant": false,
           "range": true,
           "format": "time_series"
@@ -1151,9 +1157,9 @@
             "type": "prometheus",
             "uid": "cg3spvirq72tcb"
           },
-          "expr": "sum by (exported_instance) (jvm_memory_used_bytes{job=\"otel-collector\",exported_job=\"hello-world-app\"})",
+          "expr": "sum by (node, pod) (container_memory_working_set_bytes{job=\"kubernetes-cadvisor\",namespace=\"default\",container=\"hello-world-app\"})",
           "editorMode": "code",
-          "legendFormat": "JVM memory {{exported_instance}}",
+          "legendFormat": "Working set {{node}} / {{pod}}",
           "instant": false,
           "range": true,
           "format": "time_series"
@@ -1168,23 +1174,88 @@
           "mode": "multi",
           "sort": "none"
         }
-      },
-      "description": "PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes."
+      }
     },
     {
       "id": 24,
-      "type": "text",
-      "title": "[AWS REQUIRED] Aurora CPU & capacity",
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 8,
         "y": 61
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "type": "timeseries",
+      "title": "PostgreSQL container CPU and memory",
+      "description": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^Working set "
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Memory working set"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum by (node, pod) (rate(container_cpu_usage_seconds_total{job=\"kubernetes-cadvisor\",namespace=\"default\",container=\"postgresql-set\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "CPU {{node}} / {{pod}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum by (node, pod) (container_memory_working_set_bytes{job=\"kubernetes-cadvisor\",namespace=\"default\",container=\"postgresql-set\"})",
+          "editorMode": "code",
+          "legendFormat": "Working set {{node}} / {{pod}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {
@@ -1261,34 +1332,98 @@
     },
     {
       "id": 30,
-      "type": "text",
-      "title": "[AWS REQUIRED] RDS CPU",
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 0,
         "y": 79
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "type": "timeseries",
+      "title": "PostgreSQL container CPU usage",
+      "description": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum by (node, pod) (rate(container_cpu_usage_seconds_total{job=\"kubernetes-cadvisor\",namespace=\"default\",container=\"postgresql-set\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "legendFormat": "CPU {{node}} / {{pod}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {
       "id": 38,
-      "type": "text",
-      "title": "[AWS REQUIRED] RDS freeable memory",
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 8,
         "y": 79
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "type": "timeseries",
+      "title": "PostgreSQL container memory working set",
+      "description": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "sum by (node, pod) (container_memory_working_set_bytes{job=\"kubernetes-cadvisor\",namespace=\"default\",container=\"postgresql-set\"})",
+          "editorMode": "code",
+          "legendFormat": "Working set {{node}} / {{pod}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {
@@ -1301,10 +1436,10 @@
         "x": 16,
         "y": 79
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.",
+      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed. Database connections and query/I/O statistics still need a database exporter; container CPU/memory is available separately through cAdvisor.",
       "options": {
         "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed. Database connections and query/I/O statistics still need a database exporter; container CPU/memory is available separately through cAdvisor.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
       }
     },
     {

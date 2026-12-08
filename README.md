@@ -273,10 +273,10 @@ chart configuration checksum changes. Jaeger remains pinned at 2.20.0 pending a
 separate Grafana query-API compatibility test.
 
 Kubernetes replica/availability and Elasticsearch restart panels now use
-kube-state-metrics instead of AWS/Loki placeholders. Grafana image tag `:3`
+kube-state-metrics instead of AWS/Loki placeholders. Grafana image tag `:4`
 contains these dashboard definitions; rebuild/import it before pushing the chart
-change. CPU/memory, database statistics, AWS services, and cost panels still need
-their respective exporters or integrations.
+change. Container CPU/memory panels use cAdvisor. Database query/connection statistics,
+AWS services, and cost panels still need their respective integrations.
 
 ## Container resource metrics
 
@@ -317,3 +317,10 @@ sum by (pod) (container_memory_working_set_bytes{job="kubernetes-cadvisor",names
 
 [Prometheus Kubernetes discovery](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#kubernetes_sd_config)
 ? [Kubelet authorization](https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/)
+
+Grafana image `localhost/grafana-setup-lab:4` includes Java, Elasticsearch, and
+PostgreSQL container CPU/memory panels. CPU is measured in cores and memory as
+working-set bytes; combined charts use separate axes. Each Pod remains separate.
+These replace seven former partial/AWS resource panels. Database connections,
+query latency, Aurora ACUs, Redis, billing, and AWS edge/storage panels are not
+inferred from container usage and remain explicitly marked.
