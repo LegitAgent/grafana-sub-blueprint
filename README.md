@@ -277,3 +277,43 @@ kube-state-metrics instead of AWS/Loki placeholders. Grafana image tag `:3`
 contains these dashboard definitions; rebuild/import it before pushing the chart
 change. CPU/memory, database statistics, AWS services, and cost panels still need
 their respective exporters or integrations.
+
+## Container resource metrics
+
+Prometheus discovers Kubernetes nodes and scrapes kubelet's `/metrics/cadvisor`
+through the authenticated Kubernetes API-server proxy every 15 seconds (job
+`kubernetes-cadvisor`). Its dedicated `prometheus` ServiceAccount uses a projected
+token and verifies the API server certificate with the cluster CA. No additional
+host ports, container images, or standalone cAdvisor deployment are required.
+RBAC permits node discovery and GET on `nodes/proxy`; that proxy permission is
+broader than metrics-only access. It is scoped to this dedicated account, not the
+default ServiceAccount. This API-proxy approach is for the local lab; for large
+clusters, configure direct authenticated kubelet scraping with valid serving
+certificates to avoid routing every metrics scrape through the API server.
+
+Only Pod-scoped CPU, memory, and network byte counters are retained to limit series
+volume. Discovery automatically includes new nodes; it requires reachable kubelets
+and an API server permitted to proxy to them. This is separate from OTel Java/JVM
+metrics and kube-state-metrics object-state metrics. Compose does not use this job.
+The Prometheus ConfigMap checksum triggers a restart after Argo CD syncs the change.
+
+Verify in Grafana Explore:
+
+```promql
+up{job="kubernetes-cadvisor"}
+```
+
+CPU usage in cores, by Java Pod (not a percentage of a configured CPU limit):
+
+```promql
+sum by (pod) (rate(container_cpu_usage_seconds_total{job="kubernetes-cadvisor",namespace="default",container="hello-world-app"}[5m]))
+```
+
+Memory working set in bytes, by Java Pod (not JVM heap alone):
+
+```promql
+sum by (pod) (container_memory_working_set_bytes{job="kubernetes-cadvisor",namespace="default",container="hello-world-app"})
+```
+
+[Prometheus Kubernetes discovery](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#kubernetes_sd_config)
+? [Kubelet authorization](https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/)

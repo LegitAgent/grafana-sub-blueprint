@@ -27,3 +27,32 @@ data:
       - job_name: kube-state-metrics
         static_configs:
         - targets: ['kube-state-metrics:8080']
+
+      # Kubelet/cAdvisor: one target per node, reached through the API server.
+      # No host port or separate cAdvisor container is needed.
+      - job_name: kubernetes-cadvisor
+        scheme: https
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        kubernetes_sd_configs:
+        - role: node
+        relabel_configs:
+        - target_label: __address__
+          replacement: kubernetes.default.svc:443
+        - source_labels: [__meta_kubernetes_node_name]
+          target_label: __metrics_path__
+          replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
+        - source_labels: [__meta_kubernetes_node_name]
+          target_label: node
+        - source_labels: [__meta_kubernetes_node_name]
+          target_label: instance
+        metric_relabel_configs:
+        # Only Pod-scoped resource series; exclude host/root cgroups.
+        - source_labels: [namespace]
+          regex: .+
+          action: keep
+        - source_labels: [__name__]
+          regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes|container_memory_rss|container_network_receive_bytes_total|container_network_transmit_bytes_total
+          action: keep

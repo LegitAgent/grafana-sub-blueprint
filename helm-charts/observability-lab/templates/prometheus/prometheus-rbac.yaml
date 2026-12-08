@@ -1,0 +1,38 @@
+# role based access control
+apiVersion: v1
+kind: ServiceAccount # Prometheus’s identity
+metadata:
+  name: prometheus
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+--- # separator for kubernetes resource in 1 yaml file
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole # the permissions
+metadata:
+  name: {{ .Release.Name }}-{{ .Release.Namespace }}-prometheus-kubelet
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+rules:
+# node discovery supplies one scrape target per node, including new worker nodes
+- apiGroups: [""] # means belong to core api group
+  resources: ["nodes"]
+  verbs: ["get", "list", "watch"] # allowed methods
+# allow this account through Kubernetes API-server
+- apiGroups: [""]
+  resources: ["nodes/proxy"] # the API-servers proxy to a node
+  verbs: ["get"] # allowed methods
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding # assigns those permissions
+metadata:
+  name: {{ .Release.Name }}-{{ .Release.Namespace }}-prometheus-kubelet
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1" # lower numbers run first in a sync wave
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Release.Name }}-{{ .Release.Namespace }}-prometheus-kubelet
+subjects: # assign to these guys
+- kind: ServiceAccount
+  name: prometheus
+  namespace: {{ .Release.Namespace }}
