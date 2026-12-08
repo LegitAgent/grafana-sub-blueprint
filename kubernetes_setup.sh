@@ -131,6 +131,10 @@ else
         --wait 120s
 fi
 
+# The Kind node contains every Kubernetes workload; 2048 tasks was exhausted.
+# Persist the lab PID budget on existing and freshly created node containers.
+podman.exe --connection "$connection" update --pids-limit 8192 "${cluster_name}-control-plane"
+
 # make own .kube directory for configs
 mkdir -p "$HOME/.kube"
 export KUBECONFIG="$HOME/.kube/${cluster_name}.yaml"
@@ -152,13 +156,18 @@ kube_cmd() {
         "$@"
 }
 
+# Match fresh Kind node labels on reused local clusters as well.
+kube_cmd label nodes --all \
+    topology.kubernetes.io/region=local \
+    topology.kubernetes.io/zone=local-a --overwrite
+
 # check if its rdy to go
 kube_cmd wait --for=condition=Ready nodes --all --timeout=120s
 
 # load all custom images into the kind node
 images=(
     localhost/java-app-lab:db-2
-    localhost/grafana-setup-lab:4
+    localhost/grafana-setup-lab:6
     localhost/otel-collector-setup-lab:2
     localhost/prometheus-setup-lab:2
     localhost/jaeger-setup-lab:1

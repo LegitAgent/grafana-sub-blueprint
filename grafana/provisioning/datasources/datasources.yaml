@@ -23,3 +23,15 @@ datasources:
       timeField: '@timestamp'
       logMessageField: body.text
       logLevelField: severity_text
+  # Kubecost 3.x allocations are JSON API responses, not PromQL series.
+  - name: kubecost
+    uid: kubecost-allocation
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    url: http://kubecost-aggregator.kubecost.svc.cluster.local:9004
+    jsonData:
+      auth_method: none
+      allowedHosts:
+        - http://kubecost-aggregator.kubecost.svc.cluster.local:9004
+      customHealthCheckEnabled: true
+      customHealthCheckUrl: http://kubecost-aggregator.kubecost.svc.cluster.local:9004/allocation?window=1h&aggregate=namespace

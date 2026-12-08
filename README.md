@@ -324,3 +324,46 @@ working-set bytes; combined charts use separate axes. Each Pod remains separate.
 These replace seven former partial/AWS resource panels. Database connections,
 query latency, Aurora ACUs, Redis, billing, and AWS edge/storage panels are not
 inferred from container usage and remain explicitly marked.
+
+## Kubecost integration
+
+Kubecost is a separate Helm release in namespace `kubecost`, pinned to chart
+3.3.2 using `kubecost-values.yaml`. Reapply those values with the same Helm upgrade
+command after changes. Its UI is http://kubecost.localhost:9091. Cloud billing is
+not connected: allocation costs are modeled resource costs, not AWS invoices.
+The network-cost DaemonSet is enabled; its cloud-topology scheduling restriction
+is removed for this single-node Kind lab. Synthetic node labels `local` / `local-a` identify the lab topology for
+classification. They are not AWS locations and do not supply AWS billing data.
+
+Grafana image `localhost/grafana-setup-lab:6` bakes Infinity 4.1.8 into
+`/opt/grafana-plugins` and provisions data source `kubecost` (UID
+`kubecost-allocation`). It uses the internal aggregator HTTP API on port 9004;
+no browser port-forward is needed. Select JSON and the backend JQ parser in
+Infinity; query `/allocation?window=1h&aggregate=namespace&accumulate=true`.
+Use `[.data[] | to_entries[] | .value]` to turn namespace allocations into rows.
+Empty results remain empty; do not show them as zero cost. Existing AWS billing
+placeholder panels are not replaced with invented allocations.
+
+The setup script now raises the outer Kind node PID limit to 8192, including
+reused nodes. This prevents the previously observed 2048-task ceiling; it does
+not replace memory sizing or workload resource limits.
+
+Kubecost allocation data is available by namespace once collection/ingestion has
+completed. The API can return an empty result during startup or recovery; that
+is not evidence of zero cost. The network collector requires node region/zone
+labels even locally. Fresh Kind nodes and reused nodes receive explicit `local`
+and `local-a` labels; a real EKS deployment must use its actual cloud topology.
+
+The provisioned dashboard `/d/kubecost-local-allocation` displays the last hour's
+allocation table by namespace using Infinity's backend JQ parser. Its query was
+validated against live namespace allocations. It is separate from AWS Billing/CUR
+panels because modeled Kubernetes costs are not account invoices. Grafana image
+`:6` contains the plugin, data source, and dashboard. Commit/push the chart only
+after building/importing that image into Kind.
+
+Validation on the lab confirmed the Infinity backend returns namespace allocation
+rows and the network collector exposes per-Pod egress byte counters. The collector
+still emits `CtaLabels` conntrack decoder warnings with this WSL/kernel setup;
+those warnings were not suppressed. No real AWS network rates are inferred from
+the synthetic local topology labels. Costs remain estimates until pricing and
+billing integration are configured.

@@ -17,7 +17,7 @@ services:
         condition: service_healthy
 
   grafana:
-    image: localhost/grafana-setup-lab:4
+    image: localhost/grafana-setup-lab:6
     build:
       context: .
       dockerfile: grafana/Containerfile

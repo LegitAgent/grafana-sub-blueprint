@@ -1,0 +1,39 @@
+global:
+  clusterId: observability-lab # identifies this cluster in cost reports
+  defaultStorageClass: standard
+
+# for aggregator request storage
+aggregator:
+  aggregatorDbStorage:
+    storageRequest: 10Gi # defaults to 128Gi
+
+networkCosts: 
+  enabled: true
+  # Kind has no cloud region/zone labels; do not require cloud topology for scheduling.
+  affinity:
+    nodeAffinity: null
+
+mcp: # skip AI integration for now
+  enabled: false
+
+# for local storage
+localStore:
+  persistentVolume:
+    size: 5Gi
+
+cloudCost:
+  enabled: false
+
+clusterController:
+  enabled: false
+
+
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: contour
+  hosts:
+    - kubecost.localhost
+  paths:
+    - /
+  pathType: Prefix

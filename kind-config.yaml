@@ -3,6 +3,10 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
+    # Synthetic topology for local network classification; not AWS locations.
+    labels:
+      topology.kubernetes.io/region: local
+      topology.kubernetes.io/zone: local-a
     extraPortMappings:
       - containerPort: 80
         hostPort: 9091

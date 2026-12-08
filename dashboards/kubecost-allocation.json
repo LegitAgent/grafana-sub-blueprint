@@ -1,0 +1,109 @@
+{
+  "uid": "kubecost-local-allocation",
+  "title": "Kubernetes Cost Allocation - Local Estimates",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "observability",
+    "kubecost"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "refresh": "1m",
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Modeled costs, not an AWS invoice",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Kubecost resource cost allocations for the **last hour**, grouped by namespace. Values use Kubecost's configured pricing/currency; they are not AWS billing data. `__idle__` is unallocated capacity. Network costs require collector data and pricing; zero network cost does not prove zero traffic. Startup/recovery can yield **No data**."
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Namespace allocations - last hour",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "kubecost-allocation"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "kubecost-allocation"
+          },
+          "type": "json",
+          "source": "url",
+          "url": "/allocation?window=1h&aggregate=namespace&accumulate=true",
+          "parser": "jq-backend",
+          "format": "table",
+          "root_selector": "[.data[] | to_entries[] | .value]",
+          "columns": [
+            {
+              "selector": "name",
+              "text": "Namespace",
+              "type": "string"
+            },
+            {
+              "selector": "cpuCost",
+              "text": "CPU cost",
+              "type": "number"
+            },
+            {
+              "selector": "ramCost",
+              "text": "Memory cost",
+              "type": "number"
+            },
+            {
+              "selector": "pvCost",
+              "text": "Storage cost",
+              "type": "number"
+            },
+            {
+              "selector": "networkCost",
+              "text": "Network cost",
+              "type": "number"
+            },
+            {
+              "selector": "totalCost",
+              "text": "Total allocated cost",
+              "type": "number"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

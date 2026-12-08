@@ -125,7 +125,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Actual AWS billing data is required. These dashboards display account estimates or tagged CUR costs, not fabricated local estimates.\n\n[CUR / application allocation](/d/shared-cost) ? [CloudWatch account estimates](/d/aws-account-cost-cloudwatch)"
+        "content": "Actual AWS billing data is required. These dashboards display account estimates or tagged CUR costs, not fabricated local estimates.\n\n[CUR / application allocation](/d/shared-cost) ? [CloudWatch account estimates](/d/aws-account-cost-cloudwatch)\n\n[Local Kubernetes allocation estimates](/d/kubecost-local-allocation) (modeled costs; not AWS charges)."
       }
     },
     {
