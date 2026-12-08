@@ -2,7 +2,7 @@
   "uid": "hello-world-app-infra",
   "title": "Hello World App - Infrastructure & Platform Health",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "timezone": "browser",
   "refresh": "10s",
@@ -27,12 +27,12 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Service: **hello-world-app**. 2 adapted, 18 aws-required, 1 not-deployed, 1 partial.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
+        "content": "Service: **hello-world-app**. 6 adapted, 15 aws-required, 1 partial.\n\nKubernetes panels use kube-state-metrics. AWS REQUIRED and TELEMETRY REQUIRED panels still need their stated sources; missing data is not replaced with zero. See docs/dashboard-compatibility.md."
       }
     },
     {
       "type": "row",
-      "title": "ECS Fargate",
+      "title": "Kubernetes application workloads",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -121,18 +121,63 @@
     },
     {
       "id": 3,
-      "type": "text",
-      "title": "[AWS REQUIRED] Website task count",
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 8,
         "y": 5
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: DesiredTaskCount, RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.",
+      "type": "timeseries",
+      "title": "Java desired and available replicas",
+      "description": "Kubernetes deployment replicas replacing ECS desired/running tasks.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_spec_replicas{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Desired",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_available{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Available",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: DesiredTaskCount, RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {
@@ -153,7 +198,7 @@
     },
     {
       "type": "row",
-      "title": "ALB",
+      "title": "Application traffic and Kubernetes availability",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -272,18 +317,63 @@
     },
     {
       "id": 8,
-      "type": "text",
-      "title": "[AWS REQUIRED] Target health",
       "gridPos": {
         "h": 8,
         "w": 6,
         "x": 12,
         "y": 14
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "type": "timeseries",
+      "title": "Java replica availability",
+      "description": "Kubernetes deployment availability replacing ALB target health. Does not measure requests rejected at ingress.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_available{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Available",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_unavailable{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Unavailable",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {
@@ -572,34 +662,111 @@
     },
     {
       "id": 27,
-      "type": "text",
-      "title": "[AWS REQUIRED] Loki running tasks",
       "gridPos": {
         "h": 8,
         "w": 4,
         "x": 16,
         "y": 59
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.",
+      "type": "timeseries",
+      "title": "Elasticsearch desired and available replicas",
+      "description": "The local log backend is Elasticsearch, not Loki. Shows its Kubernetes replicas, not Elasticsearch cluster or indexing health.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_spec_replicas{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"elasticsearch\"}",
+          "editorMode": "code",
+          "legendFormat": "Desired",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_available{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"elasticsearch\"}",
+          "editorMode": "code",
+          "legendFormat": "Available",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {
       "id": 28,
-      "type": "text",
-      "title": "[NOT DEPLOYED] Loki liveness (last 20 lines)",
       "gridPos": {
         "h": 8,
         "w": 4,
         "x": 20,
         "y": 59
       },
-      "description": "No Loki is deployed: application logs go to Elasticsearch. Actual log-store liveness requires Elasticsearch health metrics or probes; application log activity does not prove Elasticsearch availability.",
+      "type": "timeseries",
+      "title": "Elasticsearch container restarts",
+      "description": "Lifetime restart count for each currently exported Elasticsearch container. Resets on Pod replacement. This replaces the Loki liveness placeholder; it is not a log query or an Elasticsearch API health check.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_pod_container_status_restarts_total{job=\"kube-state-metrics\",namespace=\"default\",pod=~\"elasticsearch-.*\",container=\"elasticsearch\"}",
+          "editorMode": "code",
+          "legendFormat": "{{pod}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**NOT DEPLOYED**\n\nNo Loki is deployed: application logs go to Elasticsearch. Actual log-store liveness requires Elasticsearch health metrics or probes; application log activity does not prove Elasticsearch availability.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     }
   ],

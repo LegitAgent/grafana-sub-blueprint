@@ -23,6 +23,13 @@ Blocked panels show requirements, not fabricated values. AWS connections are not
 - Application cost allocation requires AWS billing data, appropriate tags, and an agreed accounting model.
 - These normal dashboard links use Grafana login; public sharing is not enabled.
 
+Kubernetes replica/availability replacements use kube-state-metrics. They are
+explicit local equivalents, not measurements of ALB targets or ECS tasks.
+Elasticsearch restart/replica panels describe Kubernetes state, not log indexing health.
+No missing series is silently converted to a healthy zero.
+
+Reference: https://github.com/kubernetes/kube-state-metrics/tree/main/docs/metrics/workload
+
 ## Per-panel requirements
 
 ### application-overview.json
@@ -31,14 +38,14 @@ Blocked panels show requirements, not fabricated values. AWS connections are not
 | --- | --- | --- |
 |  | layout | Original section/header retained. |
 | KPIs | layout | Original section/header retained. |
-| [AWS REQUIRED] 🟢 RUNNING | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount. OTel Java application telemetry does not measure this AWS resource. |
-| [AWS REQUIRED] 🟡 UNHEALTHY | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. |
-| [AWS REQUIRED] 🔴 DOWN | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. The supplied DOWN query duplicates UnHealthyHostCount; define 'down' separately before enabling it. |
+| Available Java replicas | adapted | Kubernetes available replicas for hello-world-app. This replaces AWS target health; it does not probe HTTP or represent ALB targets. |
+| Unavailable Java replicas | adapted | Kubernetes unavailable replicas, not ALB unhealthy targets. Missing scrape data stays No data. |
+| Java deployment down | adapted | 1 when desired replicas are positive and available replicas are zero; 0 otherwise. A deployment intentionally scaled to zero is not marked down. Missing metrics stay No data. |
 | Application requests (selected range) | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
 | Application HTTP 4xx responses | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
 | Application HTTP 5xx responses | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
-| [AWS REQUIRED] RUNNING TASKS | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource. |
-| [AWS REQUIRED] DB CONNECTIONS | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
+| Desired and available Java replicas | adapted | Kubernetes replica counts replacing ECS task counts. Availability does not prove an HTTP request succeeds. |
+| [AWS REQUIRED] DB CONNECTIONS | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
 | Error rate | layout | Original section/header retained. |
 | ERROR RATE | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
 | Application HTTP 4xx/5xx responses | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
@@ -47,7 +54,7 @@ Blocked panels show requirements, not fabricated values. AWS connections are not
 | Traffic, latency & health | layout | Original section/header retained. |
 | Application requests per minute | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
 | Application response duration | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
-| [AWS REQUIRED] ALB health target | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. |
+| Java replica availability | adapted | Kubernetes deployment availability over time, replacing ALB target health. Not an ingress health probe. |
 | Cost (us-east-1 billing metrics) | layout | Original section/header retained. |
 | [AWS REQUIRED] Total estimated charges | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns. |
 | [AWS REQUIRED] Daily cost by service | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns. |
@@ -58,15 +65,15 @@ Blocked panels show requirements, not fabricated values. AWS connections are not
 | [TELEMETRY REQUIRED] Recent error requests | instrumentation-required | Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests. |
 | Compute & data stores | layout | Original section/header retained. |
 | [PARTIAL] Java process CPU and JVM memory | partial | PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes. |
-| [AWS REQUIRED] Aurora CPU & capacity | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
+| [AWS REQUIRED] Aurora CPU & capacity | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
 | [AWS REQUIRED] Redis CPU & memory (ECS container) | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource. |
 | Storage | layout | Original section/header retained. |
 | [AWS REQUIRED] S3 bucket size | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource. |
 | [AWS REQUIRED] S3 object count | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource. |
 | RDS | layout | Original section/header retained. |
-| [AWS REQUIRED] RDS CPU | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
-| [AWS REQUIRED] RDS freeable memory | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
-| [AWS REQUIRED] RDS connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
+| [AWS REQUIRED] RDS CPU | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| [AWS REQUIRED] RDS freeable memory | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| [AWS REQUIRED] RDS connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
 
 ### application-hub.json
 
@@ -108,18 +115,18 @@ Blocked panels show requirements, not fabricated values. AWS connections are not
 | --- | --- | --- |
 | ECS Fargate | layout | Original section/header retained. |
 | [PARTIAL] Java process CPU and JVM memory | partial | PARTIAL: Java process CPU ratio and JVM-managed memory bytes replace ECS container resource metrics. These are not container CPU utilization, RSS, Kubernetes limits, or total node memory. Each exported_instance is a separate app instance; CPU and memory use different axes. |
-| [AWS REQUIRED] Website task count | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: DesiredTaskCount, RunningTaskCount. OTel Java application telemetry does not measure this AWS resource. |
+| Java desired and available replicas | adapted | Kubernetes deployment replicas replacing ECS desired/running tasks. |
 | [AWS REQUIRED] Loki CPU & memory | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource. |
 | ALB | layout | Original section/header retained. |
 | Application requests per minute | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
 | Application response duration | adapted | Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined. |
-| [AWS REQUIRED] Target health | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. |
+| Java replica availability | adapted | Kubernetes deployment availability replacing ALB target health. Does not measure requests rejected at ingress. |
 | [AWS REQUIRED] ELB 5xx & rejected connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, RejectedConnectionCount. OTel Java application telemetry does not measure this AWS resource. |
 | Aurora Serverless v2 | layout | Original section/header retained. |
-| [AWS REQUIRED] CPU / ACU utilization | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
-| [AWS REQUIRED] Capacity & connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
-| [AWS REQUIRED] Latency & storage | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
-| [AWS REQUIRED] ACU used / free | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter. |
+| [AWS REQUIRED] CPU / ACU utilization | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| [AWS REQUIRED] Capacity & connections | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| [AWS REQUIRED] Latency & storage | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
+| [AWS REQUIRED] ACU used / free | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements. |
 | Redis (ECS container:redis-service) | layout | Original section/header retained. |
 | [AWS REQUIRED] CPU & memory | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource. |
 | [AWS REQUIRED] Cache hit rate | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: CacheHitRate. These are custom Redis metrics; no Redis or corresponding exporter is deployed. |
@@ -133,8 +140,8 @@ Blocked panels show requirements, not fabricated values. AWS connections are not
 | Observability platform health | layout | Original section/header retained. |
 | [AWS REQUIRED] Kinesis stream | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis: GetRecords.IteratorAgeMilliseconds, IncomingBytes, IncomingRecords, WriteProvisionedThroughputExceeded. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder. |
 | [AWS REQUIRED] Forwarder Lambda | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Lambda: Duration, Errors, Invocations, Throttles. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder. |
-| [AWS REQUIRED] Loki running tasks | aws-required | Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource. |
-| [NOT DEPLOYED] Loki liveness (last 20 lines) | not-deployed | No Loki is deployed: application logs go to Elasticsearch. Actual log-store liveness requires Elasticsearch health metrics or probes; application log activity does not prove Elasticsearch availability. |
+| Elasticsearch desired and available replicas | adapted | The local log backend is Elasticsearch, not Loki. Shows its Kubernetes replicas, not Elasticsearch cluster or indexing health. |
+| Elasticsearch container restarts | adapted | Lifetime restart count for each currently exported Elasticsearch container. Resets on Pod replacement. This replaces the Loki liveness placeholder; it is not a log query or an Elasticsearch API health check. |
 
 ### application-logs.json
 

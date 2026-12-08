@@ -24,25 +24,25 @@
         "source_id": 3,
         "source_title": "🟢 RUNNING",
         "output_id": 3,
-        "output_title": "[AWS REQUIRED] 🟢 RUNNING",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Available Java replicas",
+        "status": "adapted",
+        "reason": "Kubernetes available replicas for hello-world-app. This replaces AWS target health; it does not probe HTTP or represent ALB targets."
       },
       {
         "source_id": 4,
         "source_title": "🟡 UNHEALTHY",
         "output_id": 4,
-        "output_title": "[AWS REQUIRED] 🟡 UNHEALTHY",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Unavailable Java replicas",
+        "status": "adapted",
+        "reason": "Kubernetes unavailable replicas, not ALB unhealthy targets. Missing scrape data stays No data."
       },
       {
         "source_id": 5,
         "source_title": "🔴 DOWN",
         "output_id": 5,
-        "output_title": "[AWS REQUIRED] 🔴 DOWN",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. The supplied DOWN query duplicates UnHealthyHostCount; define 'down' separately before enabling it."
+        "output_title": "Java deployment down",
+        "status": "adapted",
+        "reason": "1 when desired replicas are positive and available replicas are zero; 0 otherwise. A deployment intentionally scaled to zero is not marked down. Missing metrics stay No data."
       },
       {
         "source_id": 6,
@@ -72,9 +72,9 @@
         "source_id": 9,
         "source_title": "RUNNING TASKS",
         "output_id": 9,
-        "output_title": "[AWS REQUIRED] RUNNING TASKS",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Desired and available Java replicas",
+        "status": "adapted",
+        "reason": "Kubernetes replica counts replacing ECS task counts. Availability does not prove an HTTP request succeeds."
       },
       {
         "source_id": 10,
@@ -82,7 +82,7 @@
         "output_id": 10,
         "output_title": "[AWS REQUIRED] DB CONNECTIONS",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 37,
@@ -152,9 +152,9 @@
         "source_id": 14,
         "source_title": "ALB health target",
         "output_id": 14,
-        "output_title": "[AWS REQUIRED] ALB health target",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Java replica availability",
+        "status": "adapted",
+        "reason": "Kubernetes deployment availability over time, replacing ALB target health. Not an ingress health probe."
       },
       {
         "source_id": 15,
@@ -242,7 +242,7 @@
         "output_id": 24,
         "output_title": "[AWS REQUIRED] Aurora CPU & capacity",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 25,
@@ -290,7 +290,7 @@
         "output_id": 30,
         "output_title": "[AWS REQUIRED] RDS CPU",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 31,
@@ -298,7 +298,7 @@
         "output_id": 38,
         "output_title": "[AWS REQUIRED] RDS freeable memory",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 32,
@@ -306,7 +306,7 @@
         "output_id": 32,
         "output_title": "[AWS REQUIRED] RDS connections",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       }
     ],
     "aws_required": true
@@ -512,9 +512,9 @@
         "source_id": 3,
         "source_title": "Website task count",
         "output_id": 3,
-        "output_title": "[AWS REQUIRED] Website task count",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: DesiredTaskCount, RunningTaskCount. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Java desired and available replicas",
+        "status": "adapted",
+        "reason": "Kubernetes deployment replicas replacing ECS desired/running tasks."
       },
       {
         "source_id": 4,
@@ -552,9 +552,9 @@
         "source_id": 8,
         "source_title": "Target health",
         "output_id": 8,
-        "output_title": "[AWS REQUIRED] Target health",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Java replica availability",
+        "status": "adapted",
+        "reason": "Kubernetes deployment availability replacing ALB target health. Does not measure requests rejected at ingress."
       },
       {
         "source_id": 9,
@@ -578,7 +578,7 @@
         "output_id": 11,
         "output_title": "[AWS REQUIRED] CPU / ACU utilization",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ACUUtilization, CPUUtilization. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 12,
@@ -586,7 +586,7 @@
         "output_id": 12,
         "output_title": "[AWS REQUIRED] Capacity & connections",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 13,
@@ -594,7 +594,7 @@
         "output_id": 13,
         "output_title": "[AWS REQUIRED] Latency & storage",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 29,
@@ -602,7 +602,7 @@
         "output_id": 29,
         "output_title": "[AWS REQUIRED] ACU used / free",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. No Aurora/RDS database is deployed in the local lab; a future local PostgreSQL needs its own exporter."
+        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
       },
       {
         "source_id": 14,
@@ -712,17 +712,17 @@
         "source_id": 27,
         "source_title": "Loki running tasks",
         "output_id": 27,
-        "output_title": "[AWS REQUIRED] Loki running tasks",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "Elasticsearch desired and available replicas",
+        "status": "adapted",
+        "reason": "The local log backend is Elasticsearch, not Loki. Shows its Kubernetes replicas, not Elasticsearch cluster or indexing health."
       },
       {
         "source_id": 28,
         "source_title": "Loki liveness (last 20 lines)",
         "output_id": 28,
-        "output_title": "[NOT DEPLOYED] Loki liveness (last 20 lines)",
-        "status": "not-deployed",
-        "reason": "No Loki is deployed: application logs go to Elasticsearch. Actual log-store liveness requires Elasticsearch health metrics or probes; application log activity does not prove Elasticsearch availability."
+        "output_title": "Elasticsearch container restarts",
+        "status": "adapted",
+        "reason": "Lifetime restart count for each currently exported Elasticsearch container. Resets on Pod replacement. This replaces the Loki liveness placeholder; it is not a log query or an Elasticsearch API health check."
       }
     ],
     "aws_required": true

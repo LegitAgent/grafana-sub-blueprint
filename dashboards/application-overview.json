@@ -3,7 +3,7 @@
   "title": "Application Observability - Hello World App - Overview",
   "description": "Application observability dashboard for hello-world-app. AWS REQUIRED and TELEMETRY REQUIRED panels explain missing dependencies; PARTIAL panels identify changed measurements. Maintained as exported JSON in dashboards/.",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "timezone": "browser",
   "refresh": "10s",
@@ -44,7 +44,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Service: **hello-world-app**. 11 adapted, 15 aws-required, 1 instrumentation-required, 1 partial.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
+        "content": "Service: **hello-world-app**. 16 adapted, 10 aws-required, 1 instrumentation-required, 1 partial.\n\nKubernetes panels use kube-state-metrics. AWS REQUIRED and TELEMETRY REQUIRED panels still need their stated sources; missing data is not replaced with zero. See docs/dashboard-compatibility.md."
       }
     },
     {
@@ -81,53 +81,170 @@
     },
     {
       "id": 3,
-      "type": "text",
-      "title": "[AWS REQUIRED] 🟢 RUNNING",
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 0,
         "y": 9
       },
-      "pluginVersion": "10.4.0",
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "type": "stat",
+      "title": "Available Java replicas",
+      "description": "Kubernetes available replicas for hello-world-app. This replaces AWS target health; it does not probe HTTP or represent ALB targets.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_available{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Available",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
       }
     },
     {
       "id": 4,
-      "type": "text",
-      "title": "[AWS REQUIRED] 🟡 UNHEALTHY",
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 3,
         "y": 9
       },
-      "pluginVersion": "10.4.0",
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "type": "stat",
+      "title": "Unavailable Java replicas",
+      "description": "Kubernetes unavailable replicas, not ALB unhealthy targets. Missing scrape data stays No data.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_unavailable{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Unavailable",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
       }
     },
     {
       "id": 5,
-      "type": "text",
-      "title": "[AWS REQUIRED] 🔴 DOWN",
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 6,
         "y": 9
       },
-      "pluginVersion": "10.4.0",
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. The supplied DOWN query duplicates UnHealthyHostCount; define 'down' separately before enabling it.",
+      "type": "stat",
+      "title": "Java deployment down",
+      "description": "1 when desired replicas are positive and available replicas are zero; 0 otherwise. A deployment intentionally scaled to zero is not marked down. Missing metrics stay No data.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "Yes",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "(kube_deployment_status_replicas_available{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"} == bool 0) * (kube_deployment_spec_replicas{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"} > bool 0)",
+          "editorMode": "code",
+          "legendFormat": "Down",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource. The supplied DOWN query duplicates UnHealthyHostCount; define 'down' separately before enabling it.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
       }
     },
     {
@@ -282,19 +399,66 @@
     },
     {
       "id": 9,
-      "type": "text",
-      "title": "[AWS REQUIRED] RUNNING TASKS",
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 18,
         "y": 9
       },
-      "pluginVersion": "10.4.0",
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.",
+      "type": "stat",
+      "title": "Desired and available Java replicas",
+      "description": "Kubernetes replica counts replacing ECS task counts. Availability does not prove an HTTP request succeeds.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_spec_replicas{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Desired",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_available{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Available",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for ECS/ContainerInsights: RunningTaskCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "orientation": "auto"
       }
     },
     {
@@ -644,18 +808,76 @@
     },
     {
       "id": 14,
-      "type": "text",
-      "title": "[AWS REQUIRED] ALB health target",
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 16,
         "y": 23
       },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.",
+      "type": "timeseries",
+      "title": "Java replica availability",
+      "description": "Kubernetes deployment availability over time, replacing ALB target health. Not an ingress health probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg3spvirq72tcb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_spec_replicas{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Desired",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_available{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Available",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cg3spvirq72tcb"
+          },
+          "expr": "kube_deployment_status_replicas_unavailable{job=\"kube-state-metrics\",namespace=\"default\",deployment=\"hello-world-app\"}",
+          "editorMode": "code",
+          "legendFormat": "Unavailable",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HealthyHostCount, UnHealthyHostCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     },
     {

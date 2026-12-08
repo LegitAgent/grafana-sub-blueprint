@@ -271,3 +271,9 @@ Commit Chart.yaml and Chart.lock with the chart changes. Argo CD reads Git, so
 local edits are deployed only after they are pushed. Prometheus restarts when its
 chart configuration checksum changes. Jaeger remains pinned at 2.20.0 pending a
 separate Grafana query-API compatibility test.
+
+Kubernetes replica/availability and Elasticsearch restart panels now use
+kube-state-metrics instead of AWS/Loki placeholders. Grafana image tag `:3`
+contains these dashboard definitions; rebuild/import it before pushing the chart
+change. CPU/memory, database statistics, AWS services, and cost panels still need
+their respective exporters or integrations.

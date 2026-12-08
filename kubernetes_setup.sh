@@ -158,7 +158,7 @@ kube_cmd wait --for=condition=Ready nodes --all --timeout=120s
 # load all custom images into the kind node
 images=(
     localhost/java-app-lab:db-2
-    localhost/grafana-setup-lab:2
+    localhost/grafana-setup-lab:3
     localhost/otel-collector-setup-lab:2
     localhost/prometheus-setup-lab:2
     localhost/jaeger-setup-lab:1

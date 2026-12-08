@@ -109,7 +109,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Java process/JVM measurements and application traffic, plus the original AWS infrastructure dependencies.\n\n[Open infrastructure](/d/hello-world-app-infra)"
+        "content": "Kubernetes replica availability, Elasticsearch container restarts, Java runtime measurements, and application traffic. Unsupported AWS/resource panels remain labeled.\n\n[Open infrastructure](/d/hello-world-app-infra)"
       }
     },
     {
