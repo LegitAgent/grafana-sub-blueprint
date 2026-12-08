@@ -10,4 +10,5 @@ COPY dashboards/ /etc/grafana/dashboards/
 
 # owner can read and write, others only read
 RUN chmod -R u=rwX,go=rX /etc/grafana/provisioning /etc/grafana/dashboards /opt/grafana-plugins
+RUN chown -R 472:0 /opt/grafana-plugins
 USER 472:0

@@ -2,7 +2,7 @@
   "uid": "kubecost-local-allocation",
   "title": "Kubernetes Cost Allocation - Local Estimates",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "tags": [
     "observability",
@@ -101,7 +101,10 @@
               "text": "Total allocated cost",
               "type": "number"
             }
-          ]
+          ],
+          "url_options": {
+            "method": "GET"
+          }
         }
       ]
     }
