@@ -9,6 +9,7 @@ Open the [application hub](http://grafana.localhost:9091/d/application-hub-hello
 | Application usage | hello-world-app-usage |
 | Application logs | hello-world-app-logs |
 | Infrastructure | hello-world-app-infra |
+| Kubernetes modeled allocation costs | kubecost-local-allocation |
 | AWS CUR cost requirements | shared-cost |
 | AWS account billing requirements | aws-account-cost-cloudwatch |
 
@@ -21,11 +22,11 @@ Open the [application hub](http://grafana.localhost:9091/d/application-hub-hello
 
 The existing file provider allows UI edits, but UI edits do not update repository files. A later provisioning update can overwrite UI changes. No dashboard-generation script is required.
 
-Data source UIDs remain cg3spvirq72tcb (Prometheus), fg3w309yhcohsa (Elasticsearch), and dg3vnda5rti4gc (Jaeger).
+Data source UIDs remain cg3spvirq72tcb (Prometheus), fg3w309yhcohsa (Elasticsearch), dg3vnda5rti4gc (Jaeger), and kubecost-allocation (Infinity/Kubecost).
 
 ## Data requirements
 
-See [dashboard-compatibility.md](dashboard-compatibility.md) for each panel. AWS cost and infrastructure panels need AWS data and permissions. User/device/path/byte analytics need richer application request records. Partial Java runtime panels explicitly distinguish JVM/process values from container/node measurements. Public sharing is not enabled.
+See [dashboard-compatibility.md](dashboard-compatibility.md) for each panel. Unused AWS infrastructure panels and duplicate local panels have been removed. Dedicated AWS billing views still need AWS data and permissions. Local CPU/memory panels use cAdvisor; replica/readiness panels use kube-state-metrics. User/device/path/response-byte analytics and PostgreSQL query/connection statistics still need additional instrumentation. Kubecost allocations are modeled costs rather than AWS invoices. Public sharing is not enabled.
 
 ## Repository privacy
 

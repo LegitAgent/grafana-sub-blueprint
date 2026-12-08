@@ -2,7 +2,7 @@
   "uid": "hello-world-app-logs",
   "title": "Hello World App - Application Logs",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "timezone": "browser",
   "refresh": "10s",
@@ -19,21 +19,6 @@
   },
   "panels": [
     {
-      "id": 8,
-      "type": "text",
-      "title": "Dashboard integration status",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 24,
-        "h": 4
-      },
-      "options": {
-        "mode": "markdown",
-        "content": "Service: **hello-world-app**. 5 adapted, 1 aws-required, 1 partial.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
-      }
-    },
-    {
       "id": 1,
       "type": "stat",
       "title": "Log records (selected range)",
@@ -41,7 +26,7 @@
         "h": 5,
         "w": 6,
         "x": 0,
-        "y": 4
+        "y": 0
       },
       "datasource": {
         "type": "elasticsearch",
@@ -106,7 +91,7 @@
         "h": 8,
         "w": 18,
         "x": 6,
-        "y": 4
+        "y": 0
       },
       "datasource": {
         "type": "elasticsearch",
@@ -178,7 +163,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 12
+        "y": 8
       },
       "datasource": {
         "type": "elasticsearch",
@@ -240,7 +225,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 12
+        "y": 8
       },
       "datasource": {
         "type": "elasticsearch",
@@ -302,7 +287,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 20
+        "y": 16
       },
       "datasource": {
         "type": "elasticsearch",
@@ -357,7 +342,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 20
+        "y": 16
       },
       "datasource": {
         "type": "elasticsearch",
@@ -403,22 +388,6 @@
         "enableLogDetails": true
       },
       "description": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
-    },
-    {
-      "id": 7,
-      "type": "text",
-      "title": "[AWS REQUIRED] Log pipeline lag",
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 30
-      },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis, AWS/Lambda: Duration, GetRecords.IteratorAgeMilliseconds. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.",
-      "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis, AWS/Lambda: Duration, GetRecords.IteratorAgeMilliseconds. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
-      }
     }
   ],
   "id": null,

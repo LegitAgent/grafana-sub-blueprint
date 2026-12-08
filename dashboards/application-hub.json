@@ -45,7 +45,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "## Hello World App\n\nApplication observability using Prometheus, Elasticsearch, and Jaeger. AWS cost and resource panels show their missing dependencies; no fabricated values are used."
+        "content": "## Hello World App\n\nLocal application, Kubernetes, PostgreSQL, and observability telemetry. Unused AWS infrastructure panels have been removed."
       }
     },
     {
@@ -61,7 +61,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Traffic, latency, HTTP errors, application logs, and clearly marked AWS resource dependencies.\n\n[Open overview](/d/application-overview-hello-world-app)"
+        "content": "Traffic, latency, HTTP errors, Kubernetes replicas, container resources, application logs, and traces.\n\n[Open overview](/d/application-overview-hello-world-app)"
       }
     },
     {
@@ -109,7 +109,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Kubernetes replica availability, Elasticsearch container restarts, Java runtime measurements, and application traffic. Unsupported AWS/resource panels remain labeled.\n\n[Open infrastructure](/d/hello-world-app-infra)"
+        "content": "Java and PostgreSQL container usage, Kubernetes replicas, and Elasticsearch availability/restarts.\n\n[Open infrastructure](/d/hello-world-app-infra)"
       }
     },
     {

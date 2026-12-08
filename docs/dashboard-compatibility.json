@@ -5,14 +5,6 @@
     "title": "Application Observability - Hello World App - Overview",
     "panels": [
       {
-        "source_id": 1,
-        "source_title": "",
-        "output_id": 1,
-        "output_title": "",
-        "status": "layout",
-        "reason": "Original section/header retained."
-      },
-      {
         "source_id": 2,
         "source_title": "KPIs",
         "output_id": 2,
@@ -80,9 +72,9 @@
         "source_id": 10,
         "source_title": "DB CONNECTIONS",
         "output_id": 10,
-        "output_title": "[AWS REQUIRED] DB CONNECTIONS",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
+        "output_title": "[TELEMETRY REQUIRED] PostgreSQL connections",
+        "status": "instrumentation-required",
+        "reason": "PostgreSQL is deployed, but database connection counts require a PostgreSQL exporter or equivalent database instrumentation. Kubernetes readiness and container usage do not measure active SQL connections."
       },
       {
         "source_id": 37,
@@ -105,14 +97,6 @@
         "source_title": "TOTAL ERRORS",
         "output_id": 34,
         "output_title": "Application HTTP 4xx/5xx responses",
-        "status": "adapted",
-        "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
-      },
-      {
-        "source_id": 35,
-        "source_title": "TOTAL REQUESTS",
-        "output_id": 35,
-        "output_title": "Application requests (selected range)",
         "status": "adapted",
         "reason": "Application-side OpenTelemetry HTTP measurements, summed across instances of hello-world-app. This is not ALB traffic and excludes requests rejected before reaching the Java server. Prometheus increase/rate extrapolate sampled counters. With no requests, latency and error-rate can be undefined."
       },
@@ -155,30 +139,6 @@
         "output_title": "Java replica availability",
         "status": "adapted",
         "reason": "Kubernetes deployment availability over time, replacing ALB target health. Not an ingress health probe."
-      },
-      {
-        "source_id": 15,
-        "source_title": "Cost (us-east-1 billing metrics)",
-        "output_id": 15,
-        "output_title": "Cost (us-east-1 billing metrics)",
-        "status": "layout",
-        "reason": "Original section/header retained."
-      },
-      {
-        "source_id": 31,
-        "source_title": "Total estimated charges",
-        "output_id": 31,
-        "output_title": "[AWS REQUIRED] Total estimated charges",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns."
-      },
-      {
-        "source_id": 16,
-        "source_title": "Daily cost by service",
-        "output_id": 16,
-        "output_title": "[AWS REQUIRED] Daily cost by service",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Billing: EstimatedCharges. EstimatedCharges is cumulative account/service month-to-date billing, published in us-east-1 for worldwide charges after billing alerts are enabled. It is not per-application attribution or daily spend. Use CUR/Athena with activated allocation tags for application cost breakdowns."
       },
       {
         "source_id": 17,
@@ -243,6 +203,49 @@
         "output_title": "PostgreSQL container CPU and memory",
         "status": "adapted",
         "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
+      }
+    ],
+    "aws_required": true,
+    "removed_panels": [
+      {
+        "source_id": 1,
+        "source_title": "",
+        "output_id": 1,
+        "output_title": "",
+        "status": "layout",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 35,
+        "source_title": "TOTAL REQUESTS",
+        "output_id": 35,
+        "output_title": "Application requests (selected range)",
+        "status": "adapted",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 15,
+        "source_title": "Cost (us-east-1 billing metrics)",
+        "output_id": 15,
+        "output_title": "Cost (us-east-1 billing metrics)",
+        "status": "layout",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 31,
+        "source_title": "Total estimated charges",
+        "output_id": 31,
+        "output_title": "[AWS REQUIRED] Total estimated charges",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 16,
+        "source_title": "Daily cost by service",
+        "output_id": 16,
+        "output_title": "[AWS REQUIRED] Daily cost by service",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 25,
@@ -250,7 +253,7 @@
         "output_id": 25,
         "output_title": "[AWS REQUIRED] Redis CPU & memory (ECS container)",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 26,
@@ -258,7 +261,7 @@
         "output_id": 26,
         "output_title": "Storage",
         "status": "layout",
-        "reason": "Original section/header retained."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 27,
@@ -266,7 +269,7 @@
         "output_id": 27,
         "output_title": "[AWS REQUIRED] S3 bucket size",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 28,
@@ -274,7 +277,7 @@
         "output_id": 28,
         "output_title": "[AWS REQUIRED] S3 object count",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 29,
@@ -282,7 +285,7 @@
         "output_id": 29,
         "output_title": "RDS",
         "status": "layout",
-        "reason": "Original section/header retained."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 30,
@@ -290,7 +293,7 @@
         "output_id": 30,
         "output_title": "PostgreSQL container CPU usage",
         "status": "adapted",
-        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 31,
@@ -298,7 +301,7 @@
         "output_id": 38,
         "output_title": "PostgreSQL container memory working set",
         "status": "adapted",
-        "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       },
       {
         "source_id": 32,
@@ -306,10 +309,9 @@
         "output_id": 32,
         "output_title": "[AWS REQUIRED] RDS connections",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       }
-    ],
-    "aws_required": true
+    ]
   },
   {
     "file": "application-hub.json",
@@ -557,18 +559,10 @@
         "reason": "Kubernetes deployment availability replacing ALB target health. Does not measure requests rejected at ingress."
       },
       {
-        "source_id": 9,
-        "source_title": "ELB 5xx & rejected connections",
-        "output_id": 9,
-        "output_title": "[AWS REQUIRED] ELB 5xx & rejected connections",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, RejectedConnectionCount. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
         "source_id": 10,
         "source_title": "Aurora Serverless v2",
         "output_id": 10,
-        "output_title": "PostgreSQL (remaining AWS-specific panels marked)",
+        "output_title": "PostgreSQL",
         "status": "layout",
         "reason": "Original section/header retained."
       },
@@ -581,108 +575,12 @@
         "reason": "Actual kubelet/cAdvisor container measurements, grouped by node and Pod. CPU is cores used (not percent or Aurora ACUs); memory is working-set bytes (not JVM heap or database freeable memory). Missing data stays No data. PostgreSQL replaces the database compute view; connections, query latency, and Aurora capacity still need separate telemetry."
       },
       {
-        "source_id": 12,
-        "source_title": "Capacity & connections",
-        "output_id": 12,
-        "output_title": "[AWS REQUIRED] Capacity & connections",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: DatabaseConnections, ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
-      },
-      {
         "source_id": 13,
         "source_title": "Latency & storage",
         "output_id": 13,
-        "output_title": "[AWS REQUIRED] Latency & storage",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: FreeableMemory, ReadLatency, VolumeBytesUsed, WriteLatency. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
-      },
-      {
-        "source_id": 29,
-        "source_title": "ACU used / free",
-        "output_id": 29,
-        "output_title": "[AWS REQUIRED] ACU used / free",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/RDS: ServerlessDatabaseCapacity. Local PostgreSQL is deployed, but database connections, CPU, memory, and I/O require a PostgreSQL exporter and/or container metrics; kube-state-metrics does not supply these measurements."
-      },
-      {
-        "source_id": 14,
-        "source_title": "Redis (ECS container:redis-service)",
-        "output_id": 14,
-        "output_title": "Redis (ECS container:redis-service)",
-        "status": "layout",
-        "reason": "Original section/header retained."
-      },
-      {
-        "source_id": 15,
-        "source_title": "CPU & memory",
-        "output_id": 15,
-        "output_title": "[AWS REQUIRED] CPU & memory",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ECS: CPUUtilization, MemoryUtilization. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
-        "source_id": 16,
-        "source_title": "Cache hit rate",
-        "output_id": 16,
-        "output_title": "[AWS REQUIRED] Cache hit rate",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: CacheHitRate. These are custom Redis metrics; no Redis or corresponding exporter is deployed."
-      },
-      {
-        "source_id": 17,
-        "source_title": "Connections & evictions",
-        "output_id": 17,
-        "output_title": "[AWS REQUIRED] Connections & evictions",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for Custom/Redis: ConnectedClients, EvictedKeys. These are custom Redis metrics; no Redis or corresponding exporter is deployed."
-      },
-      {
-        "source_id": 18,
-        "source_title": "Network",
-        "output_id": 18,
-        "output_title": "Network",
-        "status": "layout",
-        "reason": "Original section/header retained."
-      },
-      {
-        "source_id": 19,
-        "source_title": "NAT gateway traffic",
-        "output_id": 19,
-        "output_title": "[AWS REQUIRED] NAT gateway traffic",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: BytesInFromDestination, BytesOutToDestination. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
-        "source_id": 20,
-        "source_title": "NAT connections & port errors",
-        "output_id": 20,
-        "output_title": "[AWS REQUIRED] NAT connections & port errors",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/NATGateway: ActiveConnectionCount, ErrorPortAllocation. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
-        "source_id": 21,
-        "source_title": "Storage",
-        "output_id": 21,
-        "output_title": "Storage",
-        "status": "layout",
-        "reason": "Original section/header retained."
-      },
-      {
-        "source_id": 22,
-        "source_title": "Bucket size",
-        "output_id": 22,
-        "output_title": "[AWS REQUIRED] Bucket size",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: BucketSizeBytes. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
-        "source_id": 23,
-        "source_title": "Object count",
-        "output_id": 23,
-        "output_title": "[AWS REQUIRED] Object count",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/S3: NumberOfObjects. OTel Java application telemetry does not measure this AWS resource."
+        "output_title": "[TELEMETRY REQUIRED] PostgreSQL query and I/O statistics",
+        "status": "instrumentation-required",
+        "reason": "The local PostgreSQL database needs a database exporter for query/I/O statistics. Container CPU/memory is already shown separately; Kubernetes does not expose SQL execution latency or database connection counts."
       },
       {
         "source_id": 24,
@@ -691,22 +589,6 @@
         "output_title": "Observability platform health",
         "status": "layout",
         "reason": "Original section/header retained."
-      },
-      {
-        "source_id": 25,
-        "source_title": "Kinesis stream",
-        "output_id": 25,
-        "output_title": "[AWS REQUIRED] Kinesis stream",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis: GetRecords.IteratorAgeMilliseconds, IncomingBytes, IncomingRecords, WriteProvisionedThroughputExceeded. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder."
-      },
-      {
-        "source_id": 26,
-        "source_title": "Forwarder Lambda",
-        "output_id": 26,
-        "output_title": "[AWS REQUIRED] Forwarder Lambda",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Lambda: Duration, Errors, Invocations, Throttles. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder."
       },
       {
         "source_id": 27,
@@ -725,7 +607,129 @@
         "reason": "Lifetime restart count for each currently exported Elasticsearch container. Resets on Pod replacement. This replaces the Loki liveness placeholder; it is not a log query or an Elasticsearch API health check."
       }
     ],
-    "aws_required": true
+    "aws_required": true,
+    "removed_panels": [
+      {
+        "source_id": 9,
+        "source_title": "ELB 5xx & rejected connections",
+        "output_id": 9,
+        "output_title": "[AWS REQUIRED] ELB 5xx & rejected connections",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 12,
+        "source_title": "Capacity & connections",
+        "output_id": 12,
+        "output_title": "[AWS REQUIRED] Capacity & connections",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 29,
+        "source_title": "ACU used / free",
+        "output_id": 29,
+        "output_title": "[AWS REQUIRED] ACU used / free",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 14,
+        "source_title": "Redis (ECS container:redis-service)",
+        "output_id": 14,
+        "output_title": "Redis (ECS container:redis-service)",
+        "status": "layout",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 15,
+        "source_title": "CPU & memory",
+        "output_id": 15,
+        "output_title": "[AWS REQUIRED] CPU & memory",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 16,
+        "source_title": "Cache hit rate",
+        "output_id": 16,
+        "output_title": "[AWS REQUIRED] Cache hit rate",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 17,
+        "source_title": "Connections & evictions",
+        "output_id": 17,
+        "output_title": "[AWS REQUIRED] Connections & evictions",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 18,
+        "source_title": "Network",
+        "output_id": 18,
+        "output_title": "Network",
+        "status": "layout",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 19,
+        "source_title": "NAT gateway traffic",
+        "output_id": 19,
+        "output_title": "[AWS REQUIRED] NAT gateway traffic",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 20,
+        "source_title": "NAT connections & port errors",
+        "output_id": 20,
+        "output_title": "[AWS REQUIRED] NAT connections & port errors",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 21,
+        "source_title": "Storage",
+        "output_id": 21,
+        "output_title": "Storage",
+        "status": "layout",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 22,
+        "source_title": "Bucket size",
+        "output_id": 22,
+        "output_title": "[AWS REQUIRED] Bucket size",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 23,
+        "source_title": "Object count",
+        "output_id": 23,
+        "output_title": "[AWS REQUIRED] Object count",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 25,
+        "source_title": "Kinesis stream",
+        "output_id": 25,
+        "output_title": "[AWS REQUIRED] Kinesis stream",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 26,
+        "source_title": "Forwarder Lambda",
+        "output_id": 26,
+        "output_title": "[AWS REQUIRED] Forwarder Lambda",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      }
+    ]
   },
   {
     "file": "application-logs.json",
@@ -779,17 +783,19 @@
         "output_title": "Recent application messages",
         "status": "adapted",
         "reason": "Elasticsearch records filtered to hello-world-app. Counts are log records, not requests or bytes. Messages are limited to 500; refresh is polling, not streaming."
-      },
+      }
+    ],
+    "aws_required": true,
+    "removed_panels": [
       {
         "source_id": 7,
         "source_title": "Log pipeline lag",
         "output_id": 7,
         "output_title": "[AWS REQUIRED] Log pipeline lag",
         "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/Kinesis, AWS/Lambda: Duration, GetRecords.IteratorAgeMilliseconds. The lab uses direct OTLP ingestion; it has no Kinesis stream or Lambda forwarder."
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
       }
-    ],
-    "aws_required": true
+    ]
   },
   {
     "file": "application-usage.json",
@@ -917,38 +923,6 @@
         "reason": "Requires per-response body/network byte telemetry. The available duration histogram has no byte count. Add an instrumented byte counter or structured response-size logs; record counts are not bytes."
       },
       {
-        "source_id": 16,
-        "source_title": "Edge & security",
-        "output_id": 16,
-        "output_title": "Edge & security",
-        "status": "layout",
-        "reason": "Original section/header retained."
-      },
-      {
-        "source_id": 17,
-        "source_title": "WAF allowed vs blocked",
-        "output_id": 17,
-        "output_title": "[AWS REQUIRED] WAF allowed vs blocked",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/WAFV2: AllowedRequests, BlockedRequests. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
-        "source_id": 18,
-        "source_title": "ALB connections",
-        "output_id": 18,
-        "output_title": "[AWS REQUIRED] ALB connections",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: ActiveConnectionCount, NewConnectionCount. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
-        "source_id": 19,
-        "source_title": "ALB & target errors",
-        "output_id": 19,
-        "output_title": "[AWS REQUIRED] ALB & target errors",
-        "status": "aws-required",
-        "reason": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, HTTPCode_Target_4XX_Count, HTTPCode_Target_5XX_Count. OTel Java application telemetry does not measure this AWS resource."
-      },
-      {
         "source_id": 20,
         "source_title": "Request log",
         "output_id": 20,
@@ -965,6 +939,40 @@
         "reason": "Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests."
       }
     ],
-    "aws_required": true
+    "aws_required": true,
+    "removed_panels": [
+      {
+        "source_id": 16,
+        "source_title": "Edge & security",
+        "output_id": 16,
+        "output_title": "Edge & security",
+        "status": "layout",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 17,
+        "source_title": "WAF allowed vs blocked",
+        "output_id": 17,
+        "output_title": "[AWS REQUIRED] WAF allowed vs blocked",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 18,
+        "source_title": "ALB connections",
+        "output_id": 18,
+        "output_title": "[AWS REQUIRED] ALB connections",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      },
+      {
+        "source_id": 19,
+        "source_title": "ALB & target errors",
+        "output_id": 19,
+        "output_title": "[AWS REQUIRED] ALB & target errors",
+        "status": "aws-required",
+        "reason": "Removed from the local dashboard: absent AWS-only infrastructure, obsolete integration note, or duplicate of an existing local panel."
+      }
+    ]
   }
 ]

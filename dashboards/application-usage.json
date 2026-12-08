@@ -2,7 +2,7 @@
   "uid": "hello-world-app-usage",
   "title": "Hello World App - Application Usage",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "timezone": "browser",
   "refresh": "10s",
@@ -16,28 +16,13 @@
   },
   "panels": [
     {
-      "id": 22,
-      "type": "text",
-      "title": "Dashboard integration status",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 24,
-        "h": 4
-      },
-      "options": {
-        "mode": "markdown",
-        "content": "Service: **hello-world-app**. 6 adapted, 3 aws-required, 8 instrumentation-required.\n\n**AWS REQUIRED** needs AWS resources/access; **TELEMETRY REQUIRED** needs additional instrumentation; **PARTIAL** explains a changed measurement. No public sharing is enabled. Full panel-by-panel dependencies: docs/dashboard-compatibility.md."
-      }
-    },
-    {
       "type": "row",
       "title": "Users",
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 0
       },
       "collapsed": false,
       "id": 1
@@ -50,7 +35,7 @@
         "h": 6,
         "w": 6,
         "x": 0,
-        "y": 5
+        "y": 1
       },
       "description": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.",
       "options": {
@@ -66,7 +51,7 @@
         "h": 6,
         "w": 6,
         "x": 6,
-        "y": 5
+        "y": 1
       },
       "datasource": {
         "type": "prometheus",
@@ -115,7 +100,7 @@
         "h": 6,
         "w": 6,
         "x": 12,
-        "y": 5
+        "y": 1
       },
       "datasource": {
         "type": "prometheus",
@@ -164,7 +149,7 @@
         "h": 6,
         "w": 6,
         "x": 18,
-        "y": 5
+        "y": 1
       },
       "datasource": {
         "type": "prometheus",
@@ -213,7 +198,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 11
+        "y": 7
       },
       "description": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.",
       "options": {
@@ -229,7 +214,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 11
+        "y": 7
       },
       "datasource": {
         "type": "prometheus",
@@ -276,7 +261,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 11
+        "y": 7
       },
       "description": "The source estimates users from distinct client IPs. The current Java request logs/metrics do not store a queryable client identity per request. Add structured request logs with an approved client/session identifier; IP counts are not authenticated user counts and are distorted by proxies/NAT.",
       "options": {
@@ -291,7 +276,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 19
+        "y": 15
       },
       "collapsed": false,
       "id": 9
@@ -304,7 +289,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 20
+        "y": 16
       },
       "description": "The source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings.",
       "options": {
@@ -320,7 +305,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 20
+        "y": 16
       },
       "description": "The source groups full request paths and distinct client IPs. The current metric http_route is the HttpServer context '/' even for /hello-world, not a distinct URL path. Add structured request logs with url.path and client identity before calculating these rankings.",
       "options": {
@@ -336,7 +321,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 29
+        "y": 25
       },
       "datasource": {
         "type": "prometheus",
@@ -383,7 +368,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 29
+        "y": 25
       },
       "datasource": {
         "type": "prometheus",
@@ -456,7 +441,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 29
+        "y": 25
       },
       "description": "Requires a queryable user-agent on each request. The current application logs contain method and path in message text, not structured user-agent fields. Browser/device classification is not yet collected.",
       "options": {
@@ -472,7 +457,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 37
+        "y": 33
       },
       "description": "Requires per-response body/network byte telemetry. The available duration histogram has no byte count. Add an instrumented byte counter or structured response-size logs; record counts are not bytes.",
       "options": {
@@ -482,72 +467,12 @@
     },
     {
       "type": "row",
-      "title": "Edge & security",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 45
-      },
-      "collapsed": false,
-      "id": 16
-    },
-    {
-      "id": 17,
-      "type": "text",
-      "title": "[AWS REQUIRED] WAF allowed vs blocked",
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 46
-      },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/WAFV2: AllowedRequests, BlockedRequests. OTel Java application telemetry does not measure this AWS resource.",
-      "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/WAFV2: AllowedRequests, BlockedRequests. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
-      }
-    },
-    {
-      "id": 18,
-      "type": "text",
-      "title": "[AWS REQUIRED] ALB connections",
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 46
-      },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: ActiveConnectionCount, NewConnectionCount. OTel Java application telemetry does not measure this AWS resource.",
-      "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: ActiveConnectionCount, NewConnectionCount. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
-      }
-    },
-    {
-      "id": 19,
-      "type": "text",
-      "title": "[AWS REQUIRED] ALB & target errors",
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 46
-      },
-      "description": "Requires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, HTTPCode_Target_4XX_Count, HTTPCode_Target_5XX_Count. OTel Java application telemetry does not measure this AWS resource.",
-      "options": {
-        "mode": "markdown",
-        "content": "**AWS REQUIRED**\n\nRequires AWS CloudWatch access and matching deployed resources/dimensions for AWS/ApplicationELB: HTTPCode_ELB_5XX_Count, HTTPCode_Target_4XX_Count, HTTPCode_Target_5XX_Count. OTel Java application telemetry does not measure this AWS resource.\n\nThis panel is retained from the supplied dashboard. No substitute values or zeroes are displayed. See docs/dashboard-compatibility.md for the required data or instrumentation."
-      }
-    },
-    {
-      "type": "row",
       "title": "Request log",
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 41
       },
       "collapsed": false,
       "id": 20
@@ -560,7 +485,7 @@
         "h": 12,
         "w": 24,
         "x": 0,
-        "y": 55
+        "y": 42
       },
       "description": "Requires structured request records containing method, path, response status, duration, and optional client/user-agent fields. Current JUL messages do not contain that complete schema. Error severity logs cannot substitute for HTTP error requests.",
       "options": {

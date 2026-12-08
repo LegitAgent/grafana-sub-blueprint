@@ -335,7 +335,7 @@ The network-cost DaemonSet is enabled; its cloud-topology scheduling restriction
 is removed for this single-node Kind lab. Synthetic node labels `local` / `local-a` identify the lab topology for
 classification. They are not AWS locations and do not supply AWS billing data.
 
-Grafana image `localhost/grafana-setup-lab:7` bakes Infinity 4.1.8 into
+Grafana image `localhost/grafana-setup-lab:8` bakes Infinity 4.1.8 into
 `/opt/grafana-plugins` and provisions data source `kubecost` (UID
 `kubecost-allocation`). It uses the internal aggregator HTTP API on port 9004;
 no browser port-forward is needed. Select JSON and the backend JQ parser in
@@ -372,3 +372,9 @@ Grafana image `:7` fixes the Infinity browser query migration by including
 `url_options.method: GET` explicitly. API-only tests do not exercise that browser
 migration. The plugin installation directory is owned by Grafana UID 472 so
 background plugin installation does not fail with permission errors.
+
+Grafana image `:8` removes unused AWS infrastructure cards, obsolete integration
+status notes, and duplicate PostgreSQL/request panels from the local dashboards.
+Genuine database/application instrumentation gaps remain marked. AWS billing
+views remain separate for the planned AWS integration. Contour/Envoy provide this
+lab's ingress; Kubernetes alone does not replace an external load balancer.
